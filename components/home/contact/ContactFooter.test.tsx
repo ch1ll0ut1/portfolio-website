@@ -1,5 +1,6 @@
 /**
- * Tests for the site footer.
+ * Tests for the site footer, with the legal notice offered unless a test
+ * switches it off.
  */
 
 import { type Mock, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,6 +12,14 @@ import { installIntersectionObserver, installMatchMedia } from '../../../test/mo
 import { ConsentProvider } from '@/components/consent/ConsentContext';
 import { CookieConsent } from '@/components/consent/CookieConsent';
 import { ContactFooter } from './ContactFooter';
+
+const launch = vi.hoisted(() => ({ legalNotice: true }));
+
+vi.mock('@/config/launch', () => ({
+    get LEGAL_NOTICE_LIVE() {
+        return launch.legalNotice;
+    },
+}));
 
 /** jsdom cannot navigate, and logs loudly when a test clicks a real link. */
 const blockNavigation = () => {
@@ -47,6 +56,7 @@ describe('ContactFooter', () => {
     });
 
     afterEach(() => {
+        launch.legalNotice = true;
         observers.restore();
         restoreMedia();
         restoreNavigation();
@@ -70,6 +80,20 @@ describe('ContactFooter', () => {
         expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
         expect(screen.getByRole('link', { name: 'Legal notice' })).toHaveAttribute('href', '/imprint');
         expect(screen.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
+    });
+
+    it('should leave out the legal notice link, and only that, while the legal notice is switched off', () => {
+        // Arrange
+        launch.legalNotice = false;
+
+        // Act
+        render(<ContactFooter />);
+
+        // Assert
+        expect(screen.queryByRole('link', { name: 'Legal notice' })).not.toBeInTheDocument();
+        expect(screen.getAllByRole('link').map(link => link.textContent)).toEqual(
+            expect.arrayContaining(['GitHub', 'LinkedIn', 'Blog', 'Privacy', 'Contact']),
+        );
     });
 
     it('should keep internal links in the same tab', () => {

@@ -14,3 +14,12 @@ import launch from './launch.json';
  * pages are still built.
  */
 export const GERMAN_LIVE: boolean = launch.german;
+
+/**
+ * Whether the legal notice is offered. Off, `/imprint` and `/de/impressum`
+ * answer 404, the footer and the privacy policy do not link to it, the
+ * sitemap does not list it, and a production build does not stop on its
+ * placeholders (`assertLegalNoticeFilled`). Its words, facts and share images
+ * stay in place for when it is turned on.
+ */
+export const LEGAL_NOTICE_LIVE: boolean = launch.legalNotice;

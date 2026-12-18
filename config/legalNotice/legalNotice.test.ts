@@ -5,6 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { LEGAL_NOTICE_LIVE } from '@/config/launch';
 import { legalNoticeDe } from './de';
 import { legalNoticeEn } from './en';
 import { legalNoticeCopy } from './index';
@@ -37,21 +38,25 @@ describe('legal notice placeholders', () => {
     });
 
     it('should stop a production build while a placeholder is left', () => {
-        expect(() => assertLegalNoticeFilled({ VERCEL_ENV: 'production' }, withGap)).toThrow(/\[STREET — Stefan to fill\]/);
+        expect(() => assertLegalNoticeFilled({ live: true, env: { VERCEL_ENV: 'production' }, provider: withGap })).toThrow(/\[STREET — Stefan to fill\]/);
     });
 
     it('should let preview and local builds through with placeholders', () => {
-        expect(() => assertLegalNoticeFilled({ VERCEL_ENV: 'preview' }, withGap)).not.toThrow();
-        expect(() => assertLegalNoticeFilled({}, withGap)).not.toThrow();
+        expect(() => assertLegalNoticeFilled({ live: true, env: { VERCEL_ENV: 'preview' }, provider: withGap })).not.toThrow();
+        expect(() => assertLegalNoticeFilled({ live: true, env: {}, provider: withGap })).not.toThrow();
     });
 
     it('should let a production build through once everything is filled', () => {
-        expect(() => assertLegalNoticeFilled({ VERCEL_ENV: 'production' }, filled)).not.toThrow();
+        expect(() => assertLegalNoticeFilled({ live: true, env: { VERCEL_ENV: 'production' }, provider: filled })).not.toThrow();
+    });
+
+    it('should let a production build through with placeholders while the legal notice is switched off', () => {
+        expect(() => assertLegalNoticeFilled({ live: false, env: { VERCEL_ENV: 'production' }, provider: withGap })).not.toThrow();
     });
 
     // The guard itself runs in next.config.ts; this is the same check for a
-    // test run with Vercel's production environment.
-    it.runIf(process.env.VERCEL_ENV === 'production')('should have no placeholder left in production', () => {
+    // test run with Vercel's production environment, while the notice is offered.
+    it.runIf(LEGAL_NOTICE_LIVE && process.env.VERCEL_ENV === 'production')('should have no placeholder left in production', () => {
         expect(placeholdersIn(legalProvider)).toEqual([]);
     });
 });

@@ -27,7 +27,7 @@ export const informationUses: PolicyItem[] = [
 ];
 
 export const storageTypes: PolicyItem[] = [
-    { label: 'Notwendiger Speicher', text: 'Ihre Cookie-Auswahl, Ihr helles oder dunkles Farbschema, die auf der Website gewählte Sprache und, falls Sie sie ausschalten, die Einzeltasten-Kürzel und der eigene Cursor. Diese Angaben liegen im lokalen Speicher (Local Storage) Ihres Browsers, unter cookie-consent, sk-theme, sk-lang, sk-single-key-shortcuts und sk-caret-cursor. Sie verlassen Ihr Gerät nie, ich sehe sie also nie. Abschalten lassen sie sich nicht, weil die Website sie braucht, um sich Ihre Auswahl zu merken.' },
+    { label: 'Notwendige Speicherung', text: 'Ihre Cookie-Auswahl, Ihr helles oder dunkles Farbschema, die auf der Website gewählte Sprache und, falls Sie sie ausschalten, die Einzeltasten-Kürzel und der eigene Cursor. Diese Angaben liegen im lokalen Speicher (Local Storage) Ihres Browsers, unter cookie-consent, sk-theme, sk-lang, sk-single-key-shortcuts und sk-caret-cursor. Sie verlassen Ihr Gerät nie, ich sehe sie also nie. Abschalten lassen sie sich nicht, weil die Website sie braucht, um sich Ihre Auswahl zu merken.' },
     { label: 'Statistik-Cookies', text: 'Cookies von Google Analytics (_ga und _ga_*), die erst gesetzt werden, nachdem Sie die Statistik akzeptiert haben. Bis dahin wird das Skript von Google Analytics gar nicht geladen.' },
 ];
 
@@ -74,7 +74,7 @@ export const policyChanges: PolicyItem[] = [
 
 export const legalBases: PolicyItem[] = [
     { label: 'Einwilligung (Art. 6 Abs. 1 lit. a DSGVO)', text: 'Für Google Analytics und seine Cookies' },
-    { label: 'Berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO)', text: 'Für das Hosting, die Server-Logfiles, die Sicherheit, den Spamschutz des Kontaktformulars, die Statistik ohne Cookies und den notwendigen Speicher, den die Website zum Funktionieren braucht' },
+    { label: 'Berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO)', text: 'Für das Hosting, die Server-Logfiles, die Sicherheit, den Spamschutz des Kontaktformulars, die Statistik ohne Cookies und die notwendige Speicherung, die die Website zum Funktionieren braucht' },
     { label: 'Kontaktformular (Art. 6 Abs. 1 lit. b und f DSGVO)', text: 'Für die Antwort auf Ihre Nachricht: Geht es um eine mögliche Zusammenarbeit, als vorvertragliche Maßnahme. Sonst auf Grundlage meines berechtigten Interesses, Menschen zu antworten, die mir schreiben' },
     { label: 'Vorvertragliche Maßnahmen (Art. 6 Abs. 1 lit. b DSGVO)', text: 'Für die Antwort auf Ihre LinkedIn-Nachrichten und die Vorbereitung von Gesprächen über eine mögliche Zusammenarbeit' },
 ];

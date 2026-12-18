@@ -15,8 +15,9 @@ export interface PolicyItem {
  * One block of a section. Paragraph text may name slots the page fills:
  * `{name}` (the site owner), `{host}` (the site's host), `{contactForm}`
  * (a link to the contact form with the privacy topic picked, worded by
- * `contactFormLink`) and `{legalNotice}` (a link to the legal notice, worded by
- * `legalNoticeLink`).
+ * `contactFormLink`) and `{reachMe}` (the sentence saying where to find the
+ * controller: `reachMeByAddress` while the legal notice is offered,
+ * `reachMeByContactForm` otherwise).
  */
 export type PolicyBlock
     = | { type: 'paragraph'; text: string }
@@ -53,5 +54,9 @@ export interface PrivacyCopy {
     contactFormLink: string;
     /** The words of the `{legalNotice}` link, which leads to the controller's address. */
     legalNoticeLink: string;
+    /** The `{reachMe}` sentence while the legal notice is offered; `{legalNotice}` is the link to it. */
+    reachMeByAddress: string;
+    /** The `{reachMe}` sentence while the legal notice is switched off; `{contactForm}` is the contact form's link. */
+    reachMeByContactForm: string;
     sections: PolicySection[];
 }

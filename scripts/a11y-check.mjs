@@ -41,7 +41,9 @@ const routes = async () => {
         return listed.split(',');
     }
 
-    const twins = ['/', '/blog', ...await newestArticle(), ...await firstCaseStudy(), '/privacy', '/imprint', '/contact', '/services'];
+    // The legal notice only while it is offered (`legalNotice` in config/launch.json).
+    const legalNotice = launch.legalNotice ? ['/imprint'] : [];
+    const twins = ['/', '/blog', ...await newestArticle(), ...await firstCaseStudy(), '/privacy', ...legalNotice, '/contact', '/services'];
 
     // The German twins only while German is offered (`german` in config/launch.json).
     const german = launch.german ? [...twins.map(germanPath), '/de/blog/this-article-does-not-exist'] : [];

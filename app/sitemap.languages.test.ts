@@ -16,6 +16,8 @@ vi.mock('@/config/launch', () => ({
     get GERMAN_LIVE() {
         return launch.german;
     },
+    // On, so the legal notice's twin is listed like every other page's.
+    LEGAL_NOTICE_LIVE: true,
 }));
 
 describe('sitemap languages', () => {

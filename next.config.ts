@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 import { withBotId } from 'botid/next/config';
 import { assertLegalNoticeFilled } from './config/legalNotice/provider';
-import { GERMAN_LIVE } from './config/launch';
+import { GERMAN_LIVE, LEGAL_NOTICE_LIVE } from './config/launch';
 import { siteConfig } from './config/site';
 import { germanFallbackRewrites, germanRedirects } from './lib/i18n/languageRoutes';
 import { groupedImageRewrites } from './lib/og/groupedImageRewrites';
@@ -10,9 +10,10 @@ import { CSP_HEADER_NAME, LOCAL_HOST_CONDITION, buildContentSecurityPolicy } fro
 /*
  * The live site must never show a legal notice with placeholders, so a
  * production deployment's build stops here while one is left. Previews and
- * local builds go on and show them, marked.
+ * local builds go on and show them, marked. While the legal notice is switched
+ * off (config/launch.json), nothing shows it, so nothing stops.
  */
-assertLegalNoticeFilled();
+assertLegalNoticeFilled({ live: LEGAL_NOTICE_LIVE });
 
 const dev = process.env.NODE_ENV !== 'production';
 /** Read at build time: each Vercel deployment builds on its own. */

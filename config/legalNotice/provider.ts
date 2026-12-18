@@ -6,8 +6,9 @@
  *
  * A placeholder must never reach the live site, so a production build stops
  * on one: `next.config.ts` calls `assertLegalNoticeFilled`, which throws when
- * `VERCEL_ENV` is `production`. Preview and local builds show the
- * placeholders, marked, so the gaps stay visible.
+ * `VERCEL_ENV` is `production` and the legal notice is offered
+ * (`LEGAL_NOTICE_LIVE`). Preview and local builds show the placeholders,
+ * marked, so the gaps stay visible.
  *
  * Imported by `next.config.ts`, so its imports stay relative.
  */
@@ -39,15 +40,22 @@ export const isPlaceholder = (value: string) => /\[[^\]]*Stefan to (?:fill|decid
 /** Every placeholder left in `provider`, however deeply nested. */
 export const placeholdersIn = (provider: LegalProvider = legalProvider): string[] => stringsOf(provider).filter(isPlaceholder);
 
+interface GuardOptions {
+    /** Whether the legal notice is offered (`LEGAL_NOTICE_LIVE`). A notice nobody can reach publishes nothing. */
+    live: boolean;
+    env?: Partial<Record<string, string>>;
+    provider?: LegalProvider;
+}
+
 /**
  * Throws when a production build would publish a placeholder. `VERCEL_ENV` is
  * set by Vercel during the build as well as at runtime; it is `preview` for
  * previews and unset locally, so only the live site's build is stopped.
  */
-export const assertLegalNoticeFilled = (env: Partial<Record<string, string>> = process.env, provider: LegalProvider = legalProvider) => {
+export const assertLegalNoticeFilled = ({ live, env = process.env, provider = legalProvider }: GuardOptions) => {
     const missing = placeholdersIn(provider);
 
-    if (env.VERCEL_ENV === 'production' && missing.length > 0) {
+    if (live && env.VERCEL_ENV === 'production' && missing.length > 0) {
         throw new Error(`The legal notice still has placeholders, fill them in config/legalNotice/provider.ts: ${missing.join('; ')}`);
     }
 };

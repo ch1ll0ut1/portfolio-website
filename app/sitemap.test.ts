@@ -5,6 +5,20 @@ import { siteConfig } from '@/config/site';
 import sitemap from './sitemap';
 import robots from './robots';
 
+const launch = vi.hoisted(() => ({ legalNotice: true }));
+
+vi.mock('@/config/launch', () => ({
+    // Off: the English entries alone; sitemap.languages.test.ts covers German.
+    GERMAN_LIVE: false,
+    get LEGAL_NOTICE_LIVE() {
+        return launch.legalNotice;
+    },
+}));
+
+afterEach(() => {
+    launch.legalNotice = true;
+});
+
 describe('sitemap', () => {
     it('should list the static pages and every post on the canonical origin', () => {
         // Act
@@ -20,6 +34,19 @@ describe('sitemap', () => {
         blogPosts.forEach((post) => {
             expect(urls).toContain(`${siteConfig.url}/blog/${post.slug}`);
         });
+    });
+
+    it('should leave out only the legal notice while it is switched off', () => {
+        // Arrange
+        const offered = sitemap();
+
+        // Act
+        launch.legalNotice = false;
+        const entries = sitemap();
+
+        // Assert
+        expect(entries).toEqual(offered.filter(entry => entry.url !== `${siteConfig.url}/imprint`));
+        expect(entries).toHaveLength(offered.length - 1);
     });
 
     it('should date each post by its last update, or its publication without one', () => {

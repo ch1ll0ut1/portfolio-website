@@ -3,6 +3,7 @@
 import { type FC, useRef } from 'react';
 import Link from 'next/link';
 import type { FooterLinkId } from '@/config/home/contact/types';
+import { LEGAL_NOTICE_LIVE } from '@/config/launch';
 import { links } from '@/config/links';
 import { localizedPath } from '@/lib/i18n/paths';
 import { useLocale } from '@/lib/i18n/LocaleContext';
@@ -40,6 +41,9 @@ const footerLinks: FooterLink[] = [
     { id: 'contact', href: '/contact', external: false },
 ];
 
+/** The footer's links, the legal notice only while it is offered (`LEGAL_NOTICE_LIVE`). */
+const shownLinks = () => footerLinks.filter(link => link.id !== 'imprint' || LEGAL_NOTICE_LIVE);
+
 /**
  * The site footer, which doubles as the bottom half of the contact band.
  *
@@ -66,7 +70,7 @@ export const ContactFooter: FC = () => {
                         </p>
                     </div>
                     <ul className={styles.links}>
-                        {footerLinks.map((link) => {
+                        {shownLinks().map((link) => {
                             // Routes of this site navigate client-side, keeping the
                             // nav and the rest of the chrome mounted.
                             if (!link.external) {

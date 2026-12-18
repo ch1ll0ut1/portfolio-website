@@ -1,18 +1,29 @@
 /**
- * Tests for the redirects and flags in `next.config.ts`. The security headers are
- * covered beside the policy, in lib/contentSecurityPolicy.test.ts.
+ * Tests for the redirects, flags and legal-notice guard call in `next.config.ts`.
+ * The security headers are covered beside the policy, in
+ * lib/contentSecurityPolicy.test.ts; what the guard checks, in
+ * config/legalNotice/legalNotice.test.ts.
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { siteConfig } from './config/site';
 import nextConfig from './next.config';
 
-const launch = vi.hoisted(() => ({ german: true }));
+const launch = vi.hoisted(() => ({ german: true, legalNotice: true }));
+const guard = vi.hoisted(() => vi.fn());
 
 vi.mock('@/config/launch', () => ({
     get GERMAN_LIVE() {
         return launch.german;
     },
+    get LEGAL_NOTICE_LIVE() {
+        return launch.legalNotice;
+    },
+}));
+
+vi.mock('./config/legalNotice/provider', async importOriginal => ({
+    ...await importOriginal<typeof import('./config/legalNotice/provider')>(),
+    assertLegalNoticeFilled: guard,
 }));
 
 /** The redirect rules whose host condition matches `host`. */
@@ -26,6 +37,22 @@ const redirectsFor = async (host: string) => {
 
 afterEach(() => {
     launch.german = true;
+    launch.legalNotice = true;
+});
+
+describe('next.config.ts legal notice guard', () => {
+    it.each([true, false])('should run the placeholder guard as the legal notice switch says, offered: %s', async (live) => {
+        // Arrange
+        launch.legalNotice = live;
+        guard.mockClear();
+        vi.resetModules();
+
+        // Act
+        await import('./next.config');
+
+        // Assert
+        expect(guard).toHaveBeenCalledExactlyOnceWith({ live });
+    });
 });
 
 describe('next.config.ts redirects', () => {

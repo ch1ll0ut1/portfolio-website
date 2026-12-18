@@ -85,8 +85,9 @@ export const germanPath = path => path === '/' ? '/de' : `/de${path.replace(/^\/
 
 /**
  * Every route type by default, in both languages while German is offered
- * (`german` in config/launch.json), in English alone otherwise; `--routes`
- * narrows it for a quick check.
+ * (`german` in config/launch.json), in English alone otherwise, and the legal
+ * notice only while it is offered (`legalNotice`); `--routes` narrows it for
+ * a quick check.
  */
 export const resolveRoutes = async (base) => {
     const override = argOf('routes', '');
@@ -97,7 +98,8 @@ export const resolveRoutes = async (base) => {
 
     const articles = await sampleArticles(base);
     const cases = await sampleCaseStudies(base);
-    const twins = ['/', '/blog', ...articles, ...cases, '/privacy', '/imprint', '/contact', '/services'];
+    const legalNotice = launch.legalNotice ? ['/imprint'] : [];
+    const twins = ['/', '/blog', ...articles, ...cases, '/privacy', ...legalNotice, '/contact', '/services'];
 
     const german = launch.german ? [...twins.map(germanPath), MISSING_GERMAN_ARTICLE] : [];
 
