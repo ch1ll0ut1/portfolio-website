@@ -2,7 +2,7 @@
  * Which routes the sweep loads, and the status each is expected to answer.
  */
 
-import launch from '../../config/launch.json' with { type: 'json' };
+import { GERMAN_LIVE, LEGAL_NOTICE_LIVE } from '../launch.mjs';
 import { argOf } from './options.mjs';
 import { caseStudyPages } from './caseStudyPages.mjs';
 import { publishedArticles } from './publishedArticles.mjs';
@@ -81,14 +81,23 @@ const sampleCaseStudies = async (base) => {
  */
 const GERMAN_SEGMENTS = { work: 'referenzen', contact: 'kontakt', privacy: 'datenschutz', imprint: 'impressum', services: 'leistungen' };
 
-export const germanPath = path => path === '/' ? '/de' : `/de${path.replace(/^\/([^/]+)/, (_match, segment) => `/${GERMAN_SEGMENTS[segment] ?? segment}`)}`;
+const germanPath = path => path === '/' ? '/de' : `/de${path.replace(/^\/([^/]+)/, (_match, segment) => `/${GERMAN_SEGMENTS[segment] ?? segment}`)}`;
 
 /**
- * Every route type by default, in both languages while German is offered
- * (`german` in config/launch.json), in English alone otherwise, and the legal
- * notice only while it is offered (`legalNotice`); `--routes` narrows it for
- * a quick check.
+ * The page routes both checks sweep, with the sampled `articles` and `cases`:
+ * the English pages, and their German twins plus the German missing article.
+ * The legal notice only while `legalNotice` is on, German only while `german`
+ * is (config/launch.json).
  */
+export const twinRoutes = (articles, cases) => {
+    const legalNotice = LEGAL_NOTICE_LIVE ? ['/imprint'] : [];
+    const english = ['/', '/blog', ...articles, ...cases, '/privacy', ...legalNotice, '/contact', '/services'];
+    const german = GERMAN_LIVE ? [...english.map(germanPath), MISSING_GERMAN_ARTICLE] : [];
+
+    return { english, german };
+};
+
+/** Every route type by default; `--routes` narrows it for a quick check. */
 export const resolveRoutes = async (base) => {
     const override = argOf('routes', '');
 
@@ -96,12 +105,7 @@ export const resolveRoutes = async (base) => {
         return override.split(',').filter(Boolean);
     }
 
-    const articles = await sampleArticles(base);
-    const cases = await sampleCaseStudies(base);
-    const legalNotice = launch.legalNotice ? ['/imprint'] : [];
-    const twins = ['/', '/blog', ...articles, ...cases, '/privacy', ...legalNotice, '/contact', '/services'];
+    const { english, german } = twinRoutes(await sampleArticles(base), await sampleCaseStudies(base));
 
-    const german = launch.german ? [...twins.map(germanPath), MISSING_GERMAN_ARTICLE] : [];
-
-    return [...twins, MISSING_ARTICLE, ...german];
+    return [...english, MISSING_ARTICLE, ...german];
 };

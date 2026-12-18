@@ -6,20 +6,8 @@
 
 import launch from './launch.json';
 
-/**
- * Whether the German pages are offered. Off, the site is English only: every
- * `/de` URL redirects to its English twin (next.config.ts), and nothing on
- * the site points at German — no language switch, no hreflang, no German
- * sitemap entries — and the boot script detects no language. The German
- * pages are still built.
- */
+/** Whether the German pages are offered; what it turns off is in CLAUDE.md "Launch switches". */
 export const GERMAN_LIVE: boolean = launch.german;
 
-/**
- * Whether the legal notice is offered. Off, `/imprint` and `/de/impressum`
- * answer 404, the footer and the privacy policy do not link to it, the
- * sitemap does not list it, and a production build does not stop on its
- * placeholders (`assertLegalNoticeFilled`). Its words, facts and share images
- * stay in place for when it is turned on.
- */
+/** Whether the legal notice is offered; what it turns off is in CLAUDE.md "Launch switches". */
 export const LEGAL_NOTICE_LIVE: boolean = launch.legalNotice;

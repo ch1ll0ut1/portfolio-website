@@ -36,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return pages(LEGAL_NOTICE_LIVE).flatMap(page => pairEntries(page, GERMAN_LIVE));
 }
 
-/** The route table: every page the sitemap lists, by its English path; the legal notice only while `legalNotice` is on. */
+/** The route table: every page the sitemap lists, by its English path. */
 function pages(legalNotice: boolean): Page[] {
     const posts = blogPosts.filter(post => post.published);
     const staticUpdated = new Date(siteConfig.staticPagesUpdated);

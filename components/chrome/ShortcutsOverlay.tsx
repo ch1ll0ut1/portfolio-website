@@ -3,6 +3,7 @@
 import { type CSSProperties, type FC, useCallback, useRef } from 'react';
 import type { ChromeCopy } from '@/config/chrome/types';
 import { GERMAN_LIVE } from '@/config/launch';
+import { singleKeyNames } from '@/config/singleKeyNames';
 import { useCopy } from '@/lib/i18n/CopyContext';
 import { Overlay } from './Overlay';
 import { orderedChordSections } from './orderedChordSections';
@@ -99,7 +100,7 @@ export const ShortcutsOverlay: FC<Props> = ({ open, onClose }) => {
             <div className={styles.setting}>
                 <label className={styles.settingLabel} htmlFor={SWITCH_ID}>
                     {copy.shortcuts.setting}
-                    <span className={styles.settingHint}>{copy.shortcuts.settingHint(singleKeyList(shortcuts))}</span>
+                    <span className={styles.settingHint}>{copy.shortcuts.settingHint(singleKeyNames(GERMAN_LIVE).join(', '))}</span>
                 </label>
                 <input
                     className={styles.switch}
@@ -127,6 +128,3 @@ const buildShortcuts = (apple: boolean, { shortcuts, sections }: ChromeCopy, ger
     })),
     { keys: ['?'], label: shortcuts.help },
 ];
-
-/** The single keys among the rows, in list order ("T, L, ?"); the chords are named by the hint itself. */
-const singleKeyList = (shortcuts: Shortcut[]) => shortcuts.flatMap(({ keys }) => keys.length === 1 ? keys : []).join(', ');

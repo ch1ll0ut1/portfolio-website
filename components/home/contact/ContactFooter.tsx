@@ -41,9 +41,6 @@ const footerLinks: FooterLink[] = [
     { id: 'contact', href: '/contact', external: false },
 ];
 
-/** The footer's links, the legal notice only while it is offered (`LEGAL_NOTICE_LIVE`). */
-const shownLinks = () => footerLinks.filter(link => link.id !== 'imprint' || LEGAL_NOTICE_LIVE);
-
 /**
  * The site footer, which doubles as the bottom half of the contact band.
  *
@@ -139,3 +136,6 @@ export const ContactFooter: FC = () => {
         </footer>
     );
 };
+
+/** Read on each render, not once at load, so the tests can flip the switch. */
+const shownLinks = () => footerLinks.filter(link => link.id !== 'imprint' || LEGAL_NOTICE_LIVE);

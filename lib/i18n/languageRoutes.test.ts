@@ -5,7 +5,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-// Next's own route matching, as its router applies `redirects()` (next/dist/shared/lib/router/utils).
+// Next's internals on purpose: they prove the redirects against Next's own
+// matcher. A Next upgrade may move these paths.
 import { getPathMatch } from 'next/dist/shared/lib/router/utils/path-match';
 import { prepareDestination } from 'next/dist/shared/lib/router/utils/prepare-destination';
 import { germanFallbackRewrites, germanRedirects } from './languageRoutes';

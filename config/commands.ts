@@ -15,6 +15,7 @@ import { localizedPath } from '@/lib/i18n/paths';
 import { languageOffers } from './chrome/languageOffers';
 import type { ChromeCopy, CommandGroupId, CommandId, SectionId } from './chrome/types';
 import { chordSections } from './sections';
+import { singleKeyNames } from './singleKeyNames';
 import { links } from './links';
 
 export type CommandAction
@@ -79,7 +80,7 @@ const commandData = (german: boolean): CommandData[] => [
     { id: 'book-call', group: 'actions', hint: 'Calendly', keywords: CALL_WORDS, action: { type: 'external', url: links.calendly } },
     { id: 'switch-theme', group: 'actions', hint: 'T', action: { type: 'theme' } },
     { id: 'shortcuts', group: 'actions', hint: '?', action: { type: 'shortcuts' } },
-    { id: 'single-key-shortcuts', group: 'actions', hint: german ? 'T, L, ?, G' : 'T, ?, G', action: { type: 'toggleSingleKeys' } },
+    { id: 'single-key-shortcuts', group: 'actions', hint: [...singleKeyNames(german), 'G'].join(', '), action: { type: 'toggleSingleKeys' } },
     { id: 'custom-cursor', group: 'actions', action: { type: 'toggleCursor' } },
     { id: 'cookie-settings', group: 'actions', action: { type: 'cookieSettings' } },
     { id: 'github', group: 'elsewhere', hint: 'ch1ll0ut1', action: { type: 'external', url: links.social.github } },

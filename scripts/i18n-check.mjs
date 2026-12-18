@@ -23,7 +23,7 @@
  *   node scripts/i18n-check.mjs [--base http://localhost:3000]
  */
 
-import launch from '../config/launch.json' with { type: 'json' };
+import { GERMAN_LIVE } from './launch.mjs';
 
 const argOf = (name, fallback) => {
     const index = process.argv.indexOf(`--${name}`);
@@ -217,7 +217,7 @@ const main = async () => {
     let failed = 0;
 
     for (const page of pages) {
-        const problems = launch.german ? checkPage(page, byPath) : checkEnglishOnlyPage(page);
+        const problems = GERMAN_LIVE ? checkPage(page, byPath) : checkEnglishOnlyPage(page);
 
         console.log(`${problems.length === 0 ? 'ok  ' : 'FAIL'} ${page.path} [${localeOf(page.path)}, ${page.anchors.length} links]`);
         for (const problem of problems) {
