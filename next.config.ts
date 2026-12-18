@@ -1,17 +1,19 @@
 import type { NextConfig } from 'next';
 import { withBotId } from 'botid/next/config';
 import { assertLegalNoticeFilled } from './config/legalNotice/provider';
+import { GERMAN_LIVE, LEGAL_NOTICE_LIVE } from './config/launch';
 import { siteConfig } from './config/site';
-import { GERMAN_NOT_FOUND_PATH } from './lib/i18n/paths';
+import { germanFallbackRewrites, germanRedirects } from './lib/i18n/languageRoutes';
 import { groupedImageRewrites } from './lib/og/groupedImageRewrites';
 import { CSP_HEADER_NAME, LOCAL_HOST_CONDITION, buildContentSecurityPolicy } from './lib/contentSecurityPolicy';
 
 /*
  * The live site must never show a legal notice with placeholders, so a
  * production deployment's build stops here while one is left. Previews and
- * local builds go on and show them, marked.
+ * local builds go on and show them, marked. While the legal notice is switched
+ * off (config/launch.json), nothing shows it, so nothing stops.
  */
-assertLegalNoticeFilled();
+assertLegalNoticeFilled({ live: LEGAL_NOTICE_LIVE });
 
 const dev = process.env.NODE_ENV !== 'production';
 /** Read at build time: each Vercel deployment builds on its own. */
@@ -86,12 +88,15 @@ const nextConfig: NextConfig = {
     },
     async redirects() {
         return [
+            // First, so a `/de` URL on the project domain is moved to the
+            // canonical origin before the German rules below see it.
             {
                 source: '/:path*',
                 has: [{ type: 'host', value: VERCEL_PROJECT_HOST.replaceAll('.', '\\.') }],
                 destination: `${siteConfig.url}/:path*`,
                 permanent: true,
             },
+            ...germanRedirects(GERMAN_LIVE),
         ];
     },
     async rewrites() {
@@ -100,10 +105,7 @@ const nextConfig: NextConfig = {
             // The English share cards' URLs from before the `(en)` route group;
             // see lib/og/groupedImageRewrites.ts.
             afterFiles: groupedImageRewrites(),
-            // Checked only once no page or dynamic route matched: an unknown
-            // German path gets the German 404, from one static page, instead
-            // of the English global one. See app/de/nicht-gefunden/page.tsx.
-            fallback: [{ source: '/de/:path+', destination: GERMAN_NOT_FOUND_PATH }],
+            fallback: germanFallbackRewrites(GERMAN_LIVE),
         };
     },
     async headers() {

@@ -4,6 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { consentCopy } from '@/config/consent';
 import { privacyDe } from './de';
 import { privacyEn } from './en';
 import { privacyCopy } from './index';
@@ -38,6 +39,12 @@ const shape = (copy: PrivacyCopy) => copy.sections.map(section => section.blocks
 const slotsOf = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]);
 
 describe('privacy copy', () => {
+    it.each([['en', privacyEn], ['de', privacyDe]] as const)('should name the always-on storage as the cookie dialog does, in %s', (locale, copy) => {
+        const storage = allStrings(copy.sections.flatMap(section => section.blocks));
+
+        expect(storage).toContain(consentCopy[locale].categories.essential.title);
+    });
+
     it('should serve the German policy on the German page', () => {
         expect(privacyCopy.de).toBe(privacyDe);
         expect(privacyCopy.en).toBe(privacyEn);

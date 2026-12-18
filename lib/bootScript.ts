@@ -31,10 +31,15 @@
  * `twinPath` in `lib/i18n/paths.ts` works it out, from the same `DE_SEGMENTS`
  * embedded here, and the page is hidden only once it is being replaced.
  *
+ * While German is off (`GERMAN_LIVE`), the language block is left out
+ * altogether: every `/de` URL redirects to English, so a forward to a German
+ * twin would bounce back for good.
+ *
  * Kept in its own module, as the exact string the layout renders, so the CSP
  * module can hash these very bytes: any edit here changes the hash with it.
  */
 
+import { GERMAN_LIVE } from '../config/launch';
 import { CONSENT_KEY, CONSENT_VERSION } from './consentStorage';
 import { LANGUAGE_STORAGE_KEY } from './i18n/locale';
 import { DE_SEGMENTS } from './i18n/paths';
@@ -56,10 +61,18 @@ const LANGUAGE_BLOCK = [
     'L();addEventListener("pageshow",function(e){if(e.persisted){L(1);}});',
 ].join('');
 
-export const BOOT_SCRIPT = [
+interface Options {
+    /** Whether the German pages are offered; without them the language block is left out. */
+    german: boolean;
+}
+
+/** The boot script, with or without its language block. */
+export const buildBootScript = ({ german }: Options) => [
     '(function(){var d=document.documentElement;',
-    LANGUAGE_BLOCK,
+    german ? LANGUAGE_BLOCK : '',
     'try{var t=localStorage.getItem("sk-theme");if(t==="light"||t==="dark"){d.dataset.theme=t;}d.classList.add("js");if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("motion");if(!location.hash){d.classList.add("is-pre");}}}catch(e){}',
     `try{var c=JSON.parse(localStorage.getItem(${JSON.stringify(CONSENT_KEY)}));if(c&&c.version===${JSON.stringify(CONSENT_VERSION)}&&c.consent&&typeof c.consent.analytics==="boolean"){d.classList.add("has-consent");}}catch(e){}`,
     '})();',
 ].join('');
+
+export const BOOT_SCRIPT = buildBootScript({ german: GERMAN_LIVE });

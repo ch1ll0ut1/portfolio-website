@@ -7,7 +7,7 @@ import { siteConfig } from '@/config/site';
 import { feedAlternateTypes } from '@/lib/feed';
 import { pageMetadata } from './metadata';
 
-const page = { enPath: '/privacy', title: 'Privacy Policy', description: 'How this site handles data.' };
+const page = { enPath: '/privacy', title: 'Privacy Policy', description: 'How this site handles data.', german: true };
 
 describe('pageMetadata', () => {
     it.each([
@@ -63,6 +63,17 @@ describe('pageMetadata', () => {
 
         expect(metadata.openGraph).toMatchObject({ type: 'article', tags: ['AI'], images: [image], locale: 'de_DE' });
         expect(metadata.twitter).toMatchObject({ images: [image] });
+    });
+
+    it.each([
+        ['en', '/privacy'],
+        ['de', '/de/datenschutz'],
+    ] as const)('should name no twin and no alternate locale for the %s page while German is off', (locale, path) => {
+        const metadata = pageMetadata({ ...page, locale, german: false, feed: true });
+
+        expect(metadata.alternates).toEqual({ canonical: path, types: feedAlternateTypes(locale) });
+        expect(metadata.openGraph).not.toHaveProperty('alternateLocale');
+        expect(metadata.openGraph).toMatchObject({ locale: locale === 'en' ? 'en_US' : 'de_DE' });
     });
 
     it('should set robots only when asked', () => {

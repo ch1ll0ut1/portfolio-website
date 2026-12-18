@@ -1,9 +1,17 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { links } from '@/config/links';
 import { PrivacyPolicy } from './PrivacyPolicy';
 
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
+
+vi.mock('@/config/launch', () => launch.module);
+
 describe('PrivacyPolicy', () => {
+    afterEach(() => {
+        launch.reset();
+    });
+
     it('should show the date it was given, not the day it was rendered', () => {
         // Act
         render(<PrivacyPolicy locale="en" lastUpdated="2026-01-01" />);
@@ -79,10 +87,32 @@ describe('PrivacyPolicy', () => {
         const { unmount } = render(<PrivacyPolicy locale="en" lastUpdated="2026-01-01" />);
 
         // Assert
+        expect(screen.getByText(/controller responsible/)).toHaveTextContent(/on the Website\. My postal address is in the legal notice\. This policy/);
         expect(screen.getByRole('link', { name: 'legal notice' })).toHaveAttribute('href', '/imprint');
         unmount();
         render(<PrivacyPolicy locale="de" lastUpdated="2026-01-01" />);
+        expect(screen.getByText(/Verantwortlicher/)).toHaveTextContent(/auf der Website\. Meine Anschrift steht im Impressum\. Diese/);
         expect(screen.getByRole('link', { name: 'Impressum' })).toHaveAttribute('href', '/de/impressum');
+    });
+
+    it('should point to the contact form instead, in each language, while the legal notice is switched off', () => {
+        // Arrange
+        launch.legalNotice = false;
+
+        // Act
+        const { unmount } = render(<PrivacyPolicy locale="en" lastUpdated="2026-01-01" />);
+
+        // Assert
+        const opening = screen.getByText(/controller responsible/);
+        expect(opening).toHaveTextContent(/on the Website\. You can reach me through the contact form\. This policy/);
+        expect(opening.querySelector('a')).toHaveAttribute('href', '/contact?topic=privacy');
+        expect(screen.queryByRole('link', { name: 'legal notice' })).not.toBeInTheDocument();
+        unmount();
+        render(<PrivacyPolicy locale="de" lastUpdated="2026-01-01" />);
+        const germanOpening = screen.getByText(/Verantwortlicher/);
+        expect(germanOpening).toHaveTextContent(/auf der Website\. Sie erreichen mich über das Kontaktformular\. Diese/);
+        expect(germanOpening.querySelector('a')).toHaveAttribute('href', '/de/kontakt?topic=privacy');
+        expect(screen.queryByRole('link', { name: 'Impressum' })).not.toBeInTheDocument();
     });
 
     it('should not offer an email address', () => {

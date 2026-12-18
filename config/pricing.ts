@@ -2,9 +2,10 @@
  * The prices the services cards, the `/services` pages and their FAQ quote.
  *
  * Fixed prices per phase, never an hourly rate. The first step is a
- * fixed-price product: the App Health Check for an app that exists, the
- * product plan for one that does not yet. Both take five working days, and
- * the fee is credited toward the follow-on work if it starts within 30 days.
+ * fixed-price product, each at its own price: the App Health Check for an app
+ * that exists, the product plan for one that does not yet. Both take five
+ * working days, and the fee is credited toward the follow-on work if it starts
+ * within 30 days.
  * Every phase after that gets its own fixed price in writing, set from what
  * the first step found. The project ranges below are what most of those
  * phases add up to. The fractional CTO is a monthly fee at one of two levels,
@@ -19,8 +20,11 @@ export interface PriceRange {
     max: number;
 }
 
-/** The App Health Check, and the product plan at the same price: fixed. */
+/** The App Health Check: fixed. */
 export const HEALTH_CHECK_PRICE_USD = 3_500;
+
+/** The product plan for a new app: fixed. */
+export const PRODUCT_PLAN_PRICE_USD = 2_500;
 
 /** The App Health Check with a full security review added. */
 export const HEALTH_CHECK_WITH_SECURITY_USD = 4_500;
@@ -44,8 +48,11 @@ export const EMBEDDED_MONTHLY_RANGE_USD: PriceRange = { min: 8_000, max: 12_000 
  * the exchange rate.
  */
 
-/** The App Health Check (Code-Audit) and the product plan for the German page. */
+/** The App Health Check (Code-Audit) for the German page. */
 export const HEALTH_CHECK_PRICE_EUR = 3_500;
+
+/** The product plan (Produktplan) for the German page. */
+export const PRODUCT_PLAN_PRICE_EUR = 2_500;
 
 /** The Code-Audit with the full security review, for the German page. */
 export const HEALTH_CHECK_WITH_SECURITY_EUR = 4_500;

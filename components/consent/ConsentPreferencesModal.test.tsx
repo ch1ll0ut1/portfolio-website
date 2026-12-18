@@ -84,11 +84,11 @@ describe('<ConsentPreferencesModal>', () => {
         expect(screen.getByRole('switch', { name: 'Analytics cookies' })).toHaveAccessibleDescription(/Google Analytics/);
     });
 
-    it('should not offer a switch for essential cookies', async () => {
+    it('should not offer a switch for essential storage', async () => {
         await mount();
 
-        expect(screen.getByRole('heading', { name: 'Essential cookies' })).toBeInTheDocument();
-        expect(screen.queryByRole('switch', { name: 'Essential cookies' })).not.toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Essential storage' })).toBeInTheDocument();
+        expect(screen.queryByRole('switch', { name: 'Essential storage' })).not.toBeInTheDocument();
     });
 
     it('should start from the consent already stored', async () => {

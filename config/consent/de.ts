@@ -11,19 +11,19 @@ export const consentDe: ConsentCopy = {
     },
     dialog: {
         close: 'Cookie-Einstellungen schließen',
-        intro: 'Schalten Sie jede Art von Cookies einzeln ein oder aus. Notwendige Cookies bleiben aktiv, weil die Website ohne sie nicht funktioniert.',
+        intro: 'Schalten Sie jede Art von Cookies einzeln ein oder aus. Die notwendige Speicherung bleibt aktiv, weil die Website ohne sie nicht funktioniert.',
         cancel: 'Abbrechen',
         save: 'Auswahl speichern',
     },
     alwaysOn: 'immer aktiv',
     categories: {
         essential: {
-            title: 'Notwendige Cookies',
-            description: 'Nötig, damit die Website funktioniert. Diese Cookies speichern Ihre Auswahl und lassen sich nicht abschalten.',
+            title: 'Notwendige Speicherung',
+            description: 'Ihr Browser speichert auf diesem Gerät Ihre Cookie-Auswahl und Ihre Einstellungen für die Website (Farbschema). Nötig, damit die Website funktioniert; lässt sich nicht abschalten.',
         },
         analytics: {
             title: 'Statistik-Cookies',
-            description: 'Zeigen mir anonym über Google Analytics, wie die Website genutzt wird. So sehe ich, was sich zu behalten lohnt. Solange diese Option aus ist, wird Google Analytics gar nicht geladen.',
+            description: 'Zeigen mir über Google Analytics, wie die Website genutzt wird. So sehe ich, was sich zu behalten lohnt. Solange diese Option aus ist, wird Google Analytics gar nicht geladen.',
         },
     },
 };

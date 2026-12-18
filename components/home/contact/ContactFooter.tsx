@@ -3,6 +3,7 @@
 import { type FC, useRef } from 'react';
 import Link from 'next/link';
 import type { FooterLinkId } from '@/config/home/contact/types';
+import { LEGAL_NOTICE_LIVE } from '@/config/launch';
 import { links } from '@/config/links';
 import { localizedPath } from '@/lib/i18n/paths';
 import { useLocale } from '@/lib/i18n/LocaleContext';
@@ -66,7 +67,7 @@ export const ContactFooter: FC = () => {
                         </p>
                     </div>
                     <ul className={styles.links}>
-                        {footerLinks.map((link) => {
+                        {shownLinks().map((link) => {
                             // Routes of this site navigate client-side, keeping the
                             // nav and the rest of the chrome mounted.
                             if (!link.external) {
@@ -135,3 +136,6 @@ export const ContactFooter: FC = () => {
         </footer>
     );
 };
+
+/** Read on each render, not once at load, so the tests can flip the switch. */
+const shownLinks = () => footerLinks.filter(link => link.id !== 'imprint' || LEGAL_NOTICE_LIVE);

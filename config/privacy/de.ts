@@ -33,11 +33,13 @@ export const privacyDe: PrivacyCopy = {
     lastUpdated: 'Stand: {date}',
     contactFormLink: 'Kontaktformular',
     legalNoticeLink: 'Impressum',
+    reachMeByAddress: 'Meine Anschrift steht im {legalNotice}.',
+    reachMeByContactForm: 'Sie erreichen mich über das {contactForm}.',
     sections: [
         {
             heading: 'Einleitung',
             blocks: [
-                { type: 'paragraph', text: '{name} („ich“) betreibt {host} (die „Website“) und ist Verantwortlicher für die Verarbeitung Ihrer Daten auf der Website. Meine Anschrift steht im {legalNotice}. Diese Datenschutzerklärung beschreibt, welche personenbezogenen Daten die Website verarbeitet, wenn Sie sie besuchen oder Kontakt aufnehmen, warum sie das tut und welche Möglichkeiten Sie haben.' },
+                { type: 'paragraph', text: '{name} („ich“) betreibt {host} (die „Website“) und ist Verantwortlicher für die Verarbeitung Ihrer Daten auf der Website. {reachMe} Diese Datenschutzerklärung beschreibt, welche personenbezogenen Daten die Website verarbeitet, wenn Sie sie besuchen oder Kontakt aufnehmen, warum sie das tut und welche Möglichkeiten Sie haben.' },
                 { type: 'paragraph', text: 'Die Website erhebt so wenige Daten wie möglich. Sie wurde mit Blick auf die Datenschutz-Grundverordnung (DSGVO) und den California Consumer Privacy Act (CCPA) gebaut.' },
             ],
         },
@@ -59,7 +61,7 @@ export const privacyDe: PrivacyCopy = {
         {
             heading: 'Cookies und Speicher im Browser',
             blocks: [
-                { type: 'paragraph', text: 'Das Cookie-Banner bei Ihrem ersten Besuch bietet zwei Kategorien an: notwendig und Statistik. Solange Sie die Statistik nicht akzeptieren, wird nichts über den notwendigen Speicher hinaus genutzt. Werbe- oder Marketing-Cookies gibt es nicht.' },
+                { type: 'paragraph', text: 'Das Cookie-Banner bei Ihrem ersten Besuch bietet zwei Kategorien an: notwendig und Statistik. Solange Sie die Statistik nicht akzeptieren, wird nichts über die notwendige Speicherung hinaus genutzt. Werbe- oder Marketing-Cookies gibt es nicht.' },
                 { type: 'list', items: storageTypes },
             ],
         },

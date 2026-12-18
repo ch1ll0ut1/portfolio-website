@@ -17,6 +17,7 @@
  */
 
 import { type BlogPost, blogCopy, lastModified, tagLabel } from '@/config/blog';
+import { GERMAN_LIVE } from '@/config/launch';
 import { links } from '@/config/links';
 import { type SiteCopy, absoluteUrl, siteConfig, siteCopy } from '@/config/site';
 import { bangkokDateTime } from './date';
@@ -174,8 +175,8 @@ const TRANSLATION_LINK: Record<Locale, string> = {
     de: 'translationOfWork',
 };
 
-/** The BlogPosting node for one article page in `locale`, linked to its twin. */
-export const blogPostingSchema = (post: BlogPost, locale: Locale): JsonLdObject => {
+/** The BlogPosting node for one article page in `locale`, linked to its twin while German is offered (`german`). */
+export const blogPostingSchema = (post: BlogPost, locale: Locale, german = GERMAN_LIVE): JsonLdObject => {
     const url = postUrl(post, locale);
     const other = otherLocale(locale);
 
@@ -197,10 +198,12 @@ export const blogPostingSchema = (post: BlogPost, locale: Locale): JsonLdObject 
         'keywords': post.tags.map(tag => tagLabel(locale, tag)).join(', '),
         'inLanguage': intlLocale[locale],
         'isAccessibleForFree': true,
-        [TRANSLATION_LINK[locale]]: {
-            '@type': 'BlogPosting',
-            'url': postUrl(post, other),
-            'inLanguage': intlLocale[other],
+        ...german && {
+            [TRANSLATION_LINK[locale]]: {
+                '@type': 'BlogPosting',
+                'url': postUrl(post, other),
+                'inLanguage': intlLocale[other],
+            },
         },
     };
 };

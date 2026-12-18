@@ -85,7 +85,8 @@ export interface ChromeCopy {
         top: string;
         help: string;
         setting: string;
-        settingHint: string;
+        /** Names the single keys, `keys` ("T, L, ?"), which leave out `L` while German is off. */
+        settingHint: (keys: string) => string;
     };
     /** Shown while a `g` chord waits for its second key. */
     chordHint: (keys: string) => string;

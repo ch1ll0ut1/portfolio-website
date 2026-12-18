@@ -11,6 +11,7 @@ import {
     FIRST_VERSION_RANGE_USD,
     HEALTH_CHECK_PRICE_USD,
     HEALTH_CHECK_WITH_SECURITY_USD,
+    PRODUCT_PLAN_PRICE_USD,
     RESCUE_RANGE_USD,
     usdAmountEn,
     usdRangeEn,
@@ -20,7 +21,7 @@ import type { FaqCopy } from './types';
 export const faqEn: FaqCopy[] = [
     {
         question: 'What does a code audit, an MVP, or a fractional CTO cost?',
-        answer: `Everything is priced before the work starts. The App Health Check is ${usdAmountEn(HEALTH_CHECK_PRICE_USD)} fixed, or ${usdAmountEn(HEALTH_CHECK_WITH_SECURITY_USD)} with a full security review, and a product plan for a new app costs the same. Both take five working days, and the fee is credited toward the work if you go ahead within ${FEE_CREDIT_DAYS} days. After that, each phase gets a fixed price in writing: most rescues come to ${usdRangeEn(RESCUE_RANGE_USD)} in all, most first versions of a new app ${usdRangeEn(FIRST_VERSION_RANGE_USD)}. As your fractional CTO, the Advisor level starts at ${usdAmountEn(ADVISOR_MONTHLY_MIN_USD)} a month and the Embedded level is ${usdRangeEn(EMBEDDED_MONTHLY_RANGE_USD)} a month, for at least three months.`,
+        answer: `Everything is priced before the work starts. The App Health Check is ${usdAmountEn(HEALTH_CHECK_PRICE_USD)} fixed, or ${usdAmountEn(HEALTH_CHECK_WITH_SECURITY_USD)} with a full security review, and a product plan for a new app is ${usdAmountEn(PRODUCT_PLAN_PRICE_USD)} fixed. Both take five working days, and the fee is credited toward the work if you go ahead within ${FEE_CREDIT_DAYS} days. After that, each phase gets a fixed price in writing: most rescues come to ${usdRangeEn(RESCUE_RANGE_USD)} in all, most first versions of a new app ${usdRangeEn(FIRST_VERSION_RANGE_USD)}. As your fractional CTO, the Advisor level starts at ${usdAmountEn(ADVISOR_MONTHLY_MIN_USD)} a month and the Embedded level is ${usdRangeEn(EMBEDDED_MONTHLY_RANGE_USD)} a month, for at least three months.`,
     },
     {
         question: 'Can you take over code another developer wrote?',

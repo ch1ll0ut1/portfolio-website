@@ -14,7 +14,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { chromium } from 'playwright';
 import { caseStudyPages } from './visual-check/caseStudyPages.mjs';
 import { publishedArticles } from './visual-check/publishedArticles.mjs';
-import { germanPath } from './visual-check/routes.mjs';
+import { twinRoutes } from './visual-check/routes.mjs';
 
 const argOf = (name, fallback) => {
     const index = process.argv.indexOf(`--${name}`);
@@ -40,9 +40,9 @@ const routes = async () => {
         return listed.split(',');
     }
 
-    const twins = ['/', '/blog', ...await newestArticle(), ...await firstCaseStudy(), '/privacy', '/imprint', '/contact', '/services'];
+    const { english, german } = twinRoutes(await newestArticle(), await firstCaseStudy());
 
-    return [...twins, ...twins.map(germanPath), '/de/blog/this-article-does-not-exist'];
+    return [...english, ...german];
 };
 
 const scan = async (browser, route, theme) => {

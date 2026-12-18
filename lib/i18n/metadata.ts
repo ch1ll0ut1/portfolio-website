@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { GERMAN_LIVE } from '@/config/launch';
 import { absoluteUrl, siteConfig } from '@/config/site';
 import { baseOpenGraph } from '@/lib/baseOpenGraph';
 import { feedAlternateTypes } from '@/lib/feed';
@@ -46,6 +47,8 @@ interface Options {
     robots?: Metadata['robots'];
     /** Whether the page announces its language's RSS feed. */
     feed?: boolean;
+    /** Whether German is offered; without it the page names no twin. Defaults to `GERMAN_LIVE`. */
+    german?: boolean;
 }
 
 /**
@@ -55,15 +58,16 @@ interface Options {
  * large-image card and, when asked, the feed link in the page's language.
  *
  * Only for pages that have a twin: the language map would otherwise point
- * search engines at a page that does not exist.
+ * search engines at a page that does not exist. While German is off, neither
+ * the language map nor the alternate locale is set.
  */
-export const pageMetadata = ({ locale, enPath, title, description, shareTitle, article, image, robots, feed = false }: Options): Metadata => {
+export const pageMetadata = ({ locale, enPath, title, description, shareTitle, article, image, robots, feed = false, german = GERMAN_LIVE }: Options): Metadata => {
     const path = localizedPath(locale, enPath);
     const sharedTitle = shareTitle ?? (typeof title === 'string' ? `${title} | ${siteConfig.name}` : title.absolute);
     const shared = {
         ...baseOpenGraph,
         locale: ogLocale[locale],
-        alternateLocale: [ogLocale[otherLocale(locale)]],
+        ...german && { alternateLocale: [ogLocale[otherLocale(locale)]] },
         title: sharedTitle,
         description,
         url: absoluteUrl(path),
@@ -79,7 +83,7 @@ export const pageMetadata = ({ locale, enPath, title, description, shareTitle, a
         ...robots && { robots },
         alternates: {
             canonical: path,
-            languages: pageAlternates(enPath),
+            ...german && { languages: pageAlternates(enPath) },
             ...feed && { types: feedAlternateTypes(locale) },
         },
     };

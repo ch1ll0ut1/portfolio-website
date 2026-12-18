@@ -2,6 +2,7 @@
 
 import { type FC, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { GERMAN_LIVE } from '@/config/launch';
 import { chordSections } from '@/config/sections';
 import { otherLocale } from '@/lib/i18n/locale';
 import { useLocale } from '@/lib/i18n/LocaleContext';
@@ -31,7 +32,7 @@ interface Props {
  * also be switched off altogether (WCAG 2.1.4, for speech-input users), which
  * leaves ⌘K working, since that is how the switch is reached. Held keys are
  * ignored: auto-repeat would flip the theme back and forth or toggle the
- * palette open and shut.
+ * palette open and shut. `l` does nothing while German is off (`GERMAN_LIVE`).
  */
 export const KeyboardChords: FC<Props> = ({ overlayOpen, onTogglePalette, onOpenShortcuts }) => {
     const router = useRouter();
@@ -102,7 +103,7 @@ export const KeyboardChords: FC<Props> = ({ overlayOpen, onTogglePalette, onOpen
             else if (key === 't' && !event.shiftKey) {
                 toggleTheme();
             }
-            else if (key === 'l' && !event.shiftKey) {
+            else if (key === 'l' && !event.shiftKey && GERMAN_LIVE) {
                 switchLanguage(otherLocale(locale));
             }
             else if (key === 'g' && !event.shiftKey) {

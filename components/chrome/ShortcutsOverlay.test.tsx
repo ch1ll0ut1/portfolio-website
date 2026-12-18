@@ -8,9 +8,14 @@
 import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { singleKeyNames } from '@/config/singleKeyNames';
 import { installMatchMedia } from '../../test/motionEnv';
 import { ShortcutsOverlay } from './ShortcutsOverlay';
 import { readPreference, setPreference } from './preferences';
+
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
+
+vi.mock('@/config/launch', () => launch.module);
 
 describe('<ShortcutsOverlay>', () => {
     let restoreMedia: () => void;
@@ -34,6 +39,7 @@ describe('<ShortcutsOverlay>', () => {
     });
 
     afterEach(() => {
+        launch.reset();
         restoreMedia();
     });
 
@@ -85,6 +91,30 @@ describe('<ShortcutsOverlay>', () => {
         const row = screen.getByText('Switch language').closest('div');
 
         expect(row?.querySelector('kbd')).toHaveTextContent('L');
+        expect(screen.getByText('T, L, ? and the G chords. The command menu always works.')).toBeInTheDocument();
+    });
+
+    it('should leave the language row out while German is off', async () => {
+        launch.german = false;
+        await mount();
+
+        expect(screen.queryByText('Switch language')).toBeNull();
+        expect(screen.getByText('Switch color theme')).toBeInTheDocument();
+        expect(screen.getByText('T, ? and the G chords. The command menu always works.')).toBeInTheDocument();
+    });
+
+    // The hint names its keys from `singleKeyNames`, the rows from their own
+    // list; a key added to one alone would leave the two disagreeing.
+    it.each([true, false])('should list the single-key rows the hint names, German %s', async (german) => {
+        launch.german = german;
+        await mount();
+
+        const rowKeys = [...screen.getByRole('dialog').querySelectorAll('dt')]
+            .map(term => [...term.querySelectorAll('kbd')].map(key => key.textContent))
+            .filter(keys => keys.length === 1)
+            .flat();
+
+        expect(rowKeys).toEqual(singleKeyNames(german));
     });
 
     it('should list a row for every section chord', async () => {

@@ -3,11 +3,15 @@
  * it, so it must bring a whole document of its own.
  */
 
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { siteConfig } from '@/config/site';
 import { BOOT_SCRIPT } from '@/lib/bootScript';
 import GlobalNotFound, { metadata } from './global-not-found';
+
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
+
+vi.mock('@/config/launch', () => launch.module);
 
 vi.mock('next/font/google', () => {
     const font = () => ({ className: '', style: { fontFamily: 'Font' } });
@@ -18,6 +22,10 @@ vi.mock('next/font/google', () => {
 const renderDocument = () => new DOMParser().parseFromString(renderToStaticMarkup(<GlobalNotFound />), 'text/html');
 
 describe('GlobalNotFound', () => {
+    afterEach(() => {
+        launch.reset();
+    });
+
     it('should render an English document with the boot script, its own panel styles and the 404 panel', () => {
         // Arrange
         const doc = renderDocument();
@@ -38,6 +46,14 @@ describe('GlobalNotFound', () => {
         // Assert
         expect(link?.getAttribute('href')).toBe('/de');
         expect(link?.getAttribute('lang')).toBe('de');
+    });
+
+    it('should offer no German home page while German is off', () => {
+        launch.german = false;
+        const doc = renderDocument();
+
+        expect(doc.querySelector('main a[hreflang="de"]')).toBeNull();
+        expect(doc.querySelectorAll('main a')).toHaveLength(1);
     });
 
     it('should write the site name into its title and leave robots to Next', () => {

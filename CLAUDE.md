@@ -133,7 +133,8 @@ Blog content is managed through:
   switch, palette, `L`) is stored as `sk-lang` (`components/chrome/languageStore.ts`)
   and wins in both directions on every load.
 - **The boot script** (`lib/bootScript.ts`, first block) forwards to the twin
-  page: always for a stored choice; with none, only EN→DE, only on arrival
+  page (while `german` is on; see Launch switches): always for a stored
+  choice; with none, only EN→DE, only on arrival
   from another site, and only when the first `en`/`de` entry in
   `navigator.languages` is `de`. It embeds `DE_SEGMENTS`, so its mapping is
   `twinPath`'s. A crawler (en-US, nothing stored) is never moved.
@@ -159,7 +160,25 @@ Blog content is managed through:
   and `ENGLISH_IMAGE_DIRS` (`lib/og/groupedImageRewrites.ts`); BotID in
   `instrumentation-client.ts` if it has a form; its dictionary pair in
   `config/i18n.test.ts`. Unknown `/de` paths need nothing: a fallback rewrite
-  sends them to the German 404 (`app/de/nicht-gefunden`).
+  (while `german` is on; see Launch switches) sends them to the German 404
+  (`app/de/nicht-gefunden`).
+
+### Launch switches
+
+- **`config/launch.json`** decides which parts of the site are live; TypeScript
+  reads it through `config/launch.ts`, and `i18n-check`, `visual-check` and
+  `a11y-check` import the same file, so the checks follow without an edit.
+- **`german: false`**: every `/de` URL redirects (307) to its English twin; no
+  language switch, `L` shortcut, palette command, hreflang, German sitemap
+  entries or `workTranslation`. The German pages are still built.
+- **`legalNotice: false`**: `/imprint` and `/de/impressum` answer 404; no footer
+  link, no sitemap row, and the privacy policy points to the contact form
+  instead of the legal notice. Words, facts and share images stay.
+- **Turning German on** brings back the boot script's language detection and
+  forwarding (and so a new CSP hash, which follows on its own).
+- **Turning the legal notice on** re-arms the production guard in
+  `next.config.ts`: fill `config/legalNotice/provider.ts` first, or a
+  `VERCEL_ENV=production` build stops.
 
 ### Contact Form
 

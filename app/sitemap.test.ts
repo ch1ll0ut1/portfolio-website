@@ -5,6 +5,15 @@ import { siteConfig } from '@/config/site';
 import sitemap from './sitemap';
 import robots from './robots';
 
+// Off: the English entries alone; sitemap.languages.test.ts covers German.
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches({ german: false }));
+
+vi.mock('@/config/launch', () => launch.module);
+
+afterEach(() => {
+    launch.reset();
+});
+
 describe('sitemap', () => {
     it('should list the static pages and every post on the canonical origin', () => {
         // Act
@@ -20,6 +29,19 @@ describe('sitemap', () => {
         blogPosts.forEach((post) => {
             expect(urls).toContain(`${siteConfig.url}/blog/${post.slug}`);
         });
+    });
+
+    it('should leave out only the legal notice while it is switched off', () => {
+        // Arrange
+        const offered = sitemap();
+
+        // Act
+        launch.legalNotice = false;
+        const entries = sitemap();
+
+        // Assert
+        expect(entries).toEqual(offered.filter(entry => entry.url !== `${siteConfig.url}/imprint`));
+        expect(entries).toHaveLength(offered.length - 1);
     });
 
     it('should date each post by its last update, or its publication without one', () => {
@@ -196,87 +218,5 @@ describe('robots', () => {
         // Assert
         expect(result.rules).toEqual({ userAgent: '*', allow: '/' });
         expect(result.sitemap).toBe(`${siteConfig.url}/sitemap.xml`);
-    });
-});
-
-describe('sitemap languages', () => {
-    const pathOf = (url: string) => new URL(url).pathname;
-
-    it('should list the English and German services pages as each other’s translations, English as the default', () => {
-        // Act
-        const entries = sitemap().filter(entry => ['/services', '/de/leistungen'].includes(pathOf(entry.url)));
-        const languages = {
-            'en': `${siteConfig.url}/services`,
-            'de': `${siteConfig.url}/de/leistungen`,
-            'x-default': `${siteConfig.url}/services`,
-        };
-
-        // Assert
-        expect(entries).toHaveLength(2);
-        entries.forEach((entry) => {
-            expect(entry.alternates).toEqual({ languages });
-        });
-    });
-
-    it('should list the German twin of every page', () => {
-        // Act
-        const paths = sitemap().map(entry => pathOf(entry.url));
-
-        // Assert
-        ['/de', '/de/blog', '/de/kontakt', '/de/datenschutz', '/de/impressum', '/de/leistungen'].forEach((path) => {
-            expect(paths).toContain(path);
-        });
-        blogPosts.forEach((post) => {
-            expect(paths).toContain(`/de/blog/${post.slug}`);
-        });
-        caseStudies.forEach((study) => {
-            expect(paths).toContain(`/de/referenzen/${study.slug}`);
-        });
-    });
-
-    it('should name each entry among its own translations, and be named back by every one of them', () => {
-        // Arrange
-        const entries = sitemap();
-        const byUrl = new Map(entries.map(entry => [entry.url, entry]));
-
-        // Assert
-        entries.filter(entry => entry.alternates).forEach((entry) => {
-            const languages = entry.alternates?.languages ?? {};
-
-            expect(Object.keys(languages).sort(), entry.url).toEqual(['de', 'en', 'x-default']);
-            expect(languages['x-default'], entry.url).toBe(languages.en);
-            expect(Object.values(languages), entry.url).toContain(entry.url);
-            [languages.en, languages.de].forEach((twin) => {
-                expect(byUrl.get(twin ?? '')?.alternates, `${entry.url} → ${twin}`).toEqual(entry.alternates);
-            });
-        });
-    });
-
-    it('should date a German page like its English twin', () => {
-        // Act
-        const entries = sitemap();
-
-        // Assert
-        entries.filter(entry => pathOf(entry.url).startsWith('/de/')).forEach((entry) => {
-            const english = entries.find(item => item.url === entry.alternates?.languages?.en);
-
-            expect(english?.lastModified, entry.url).toEqual(entry.lastModified);
-        });
-    });
-
-    it('should list the homepage and the German homepage as each other’s translations', () => {
-        // Act
-        const entries = sitemap().filter(entry => ['/', '/de'].includes(pathOf(entry.url)));
-        const languages = {
-            'en': siteConfig.url,
-            'de': `${siteConfig.url}/de`,
-            'x-default': siteConfig.url,
-        };
-
-        // Assert
-        expect(entries.map(entry => entry.url)).toEqual([siteConfig.url, `${siteConfig.url}/de`]);
-        entries.forEach((entry) => {
-            expect(entry.alternates).toEqual({ languages });
-        });
     });
 });

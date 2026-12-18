@@ -71,7 +71,7 @@ export const chromeDe: ChromeCopy = {
         top: 'Nach oben',
         help: 'Diese Liste',
         setting: 'Einzeltasten-Kürzel',
-        settingHint: 'T, L, ? und die G-Tastenfolgen. Das Befehlsmenü funktioniert immer.',
+        settingHint: keys => `${keys} und die G-Tastenfolgen. Das Befehlsmenü funktioniert immer.`,
     },
     chordHint: keys => `dann ${keys}`,
     toasts: {

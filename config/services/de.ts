@@ -20,6 +20,7 @@ import {
     FIRST_VERSION_RANGE_EUR,
     HEALTH_CHECK_PRICE_EUR,
     HEALTH_CHECK_WITH_SECURITY_EUR,
+    PRODUCT_PLAN_PRICE_EUR,
     RESCUE_RANGE_EUR,
     eurAmountDe,
     eurRangeDe,
@@ -129,11 +130,11 @@ export const servicesDe: ServicesPageCopy = {
             ],
             howItRuns: [
                 'Ein kostenloses Gespräch: Ihre Idee, Ihre Zielgruppe und Ihr Budget.',
-                `Der Produktplan, fünf Werktage für ${eurAmountDe(HEALTH_CHECK_PRICE_EUR)}: Umfang, Phasen und ein Festpreis für jede Phase, schriftlich.`,
+                `Der Produktplan, fünf Werktage für ${eurAmountDe(PRODUCT_PLAN_PRICE_EUR)}: Umfang, Phasen und ein Festpreis für jede Phase, schriftlich.`,
                 'Die Entwicklung in Phasen zum Festpreis: jede Woche eine klickbare Version und ein kurzer schriftlicher Bericht.',
                 'Start und Übergabe, mit Dokumentation und Tests.',
             ],
-            range: `Produktplan ${eurAmountDe(HEALTH_CHECK_PRICE_EUR)} Festpreis · die meisten ersten Versionen ${eurRangeDe(FIRST_VERSION_RANGE_EUR)}, Festpreis pro Phase`,
+            range: `Produktplan ${eurAmountDe(PRODUCT_PLAN_PRICE_EUR)} Festpreis · die meisten ersten Versionen ${eurRangeDe(FIRST_VERSION_RANGE_EUR)}, Festpreis pro Phase`,
             proof: [
                 'Technischer Mitgründer von BlueReceipt, einer SMS-Marketing-Plattform für Shopify-Shops',
                 'Leitender Architekt von Edithing, dem Gesetzeseditor des isländischen Parlaments',

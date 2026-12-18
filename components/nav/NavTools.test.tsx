@@ -15,6 +15,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { NavTools } from './NavTools';
 
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
+
+vi.mock('@/config/launch', () => launch.module);
+
 vi.mock('next/navigation', () => ({
     usePathname: () => '/services',
     useRouter: () => ({ push: vi.fn() }),
@@ -25,6 +29,7 @@ const LINUX = 'Mozilla/5.0 (X11; Linux x86_64)';
 
 describe('<NavTools> Component', () => {
     afterEach(() => {
+        launch.reset();
         vi.restoreAllMocks();
     });
 
@@ -45,6 +50,14 @@ describe('<NavTools> Component', () => {
         expect(link).toHaveAttribute('href', '/de/leistungen');
         expect(link.compareDocumentPosition(screen.getByRole('button', { name: 'Switch color theme' })))
             .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
+    it('should offer no other language while German is off', () => {
+        launch.german = false;
+        render(<NavTools />);
+
+        expect(screen.queryByRole('link')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Switch color theme' })).toBeInTheDocument();
     });
 
     it('should mark the command trigger with the attribute the chrome listens on', () => {
