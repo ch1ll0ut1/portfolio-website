@@ -16,6 +16,8 @@ import {
     HEALTH_CHECK_PRICE_USD,
     HEALTH_CHECK_WITH_SECURITY_EUR,
     HEALTH_CHECK_WITH_SECURITY_USD,
+    PRODUCT_PLAN_PRICE_EUR,
+    PRODUCT_PLAN_PRICE_USD,
     RESCUE_RANGE_EUR,
     RESCUE_RANGE_USD,
     eurAmountDe,
@@ -48,6 +50,7 @@ describe('pricing', () => {
         it('should quote the confirmed English figures', () => {
             expect(usdAmountEn(HEALTH_CHECK_PRICE_USD)).toBe('$3,500');
             expect(usdAmountEn(HEALTH_CHECK_WITH_SECURITY_USD)).toBe('$4,500');
+            expect(usdAmountEn(PRODUCT_PLAN_PRICE_USD)).toBe('$2,500');
             expect(usdRangeEn(RESCUE_RANGE_USD)).toBe('$12–40K');
             expect(usdRangeEn(FIRST_VERSION_RANGE_USD)).toBe('$25–60K');
             expect(usdAmountEn(ADVISOR_MONTHLY_MIN_USD)).toBe('$3,500');
@@ -57,6 +60,7 @@ describe('pricing', () => {
         it('should quote the confirmed German figures', () => {
             expect(eurAmountDe(HEALTH_CHECK_PRICE_EUR)).toBe('3.500 €');
             expect(eurAmountDe(HEALTH_CHECK_WITH_SECURITY_EUR)).toBe('4.500 €');
+            expect(eurAmountDe(PRODUCT_PLAN_PRICE_EUR)).toBe('2.500 €');
             expect(eurRangeDe(RESCUE_RANGE_EUR)).toBe('12.000–35.000 €');
             expect(eurRangeDe(FIRST_VERSION_RANGE_EUR)).toBe('25.000–55.000 €');
             expect(eurAmountDe(ADVISOR_MONTHLY_MIN_EUR)).toBe('3.000 €');

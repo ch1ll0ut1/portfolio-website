@@ -16,6 +16,7 @@ import {
     FIRST_VERSION_RANGE_USD,
     HEALTH_CHECK_PRICE_USD,
     HEALTH_CHECK_WITH_SECURITY_USD,
+    PRODUCT_PLAN_PRICE_USD,
     RESCUE_RANGE_USD,
     usdAmountEn,
     usdRangeEn,
@@ -125,11 +126,11 @@ export const servicesEn: ServicesPageCopy = {
             ],
             howItRuns: [
                 'A free call: your idea, your users, and your budget.',
-                `The product plan, five working days for ${usdAmountEn(HEALTH_CHECK_PRICE_USD)}: scope, phases, and a fixed price for each, in writing.`,
+                `The product plan, five working days for ${usdAmountEn(PRODUCT_PLAN_PRICE_USD)}: scope, phases, and a fixed price for each, in writing.`,
                 'The build, in fixed-price phases: a clickable version every week, with a short written update.',
                 'Launch and hand-over, with documentation and tests.',
             ],
-            range: `Product plan ${usdAmountEn(HEALTH_CHECK_PRICE_USD)} fixed · most first versions ${usdRangeEn(FIRST_VERSION_RANGE_USD)}, a fixed price per phase`,
+            range: `Product plan ${usdAmountEn(PRODUCT_PLAN_PRICE_USD)} fixed · most first versions ${usdRangeEn(FIRST_VERSION_RANGE_USD)}, a fixed price per phase`,
             proof: [
                 'Technical co-founder of BlueReceipt, an SMS marketing platform for Shopify brands',
                 'Lead architect of Edithing, the legal editor of the Parliament of Iceland',
