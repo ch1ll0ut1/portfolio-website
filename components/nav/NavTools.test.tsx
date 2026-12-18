@@ -15,13 +15,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { NavTools } from './NavTools';
 
-const launch = vi.hoisted(() => ({ german: true }));
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
 
-vi.mock('@/config/launch', () => ({
-    get GERMAN_LIVE() {
-        return launch.german;
-    },
-}));
+vi.mock('@/config/launch', () => launch.module);
 
 vi.mock('next/navigation', () => ({
     usePathname: () => '/services',
@@ -33,7 +29,7 @@ const LINUX = 'Mozilla/5.0 (X11; Linux x86_64)';
 
 describe('<NavTools> Component', () => {
     afterEach(() => {
-        launch.german = true;
+        launch.reset();
         vi.restoreAllMocks();
     });
 

@@ -8,17 +8,13 @@ import { siteConfig } from '@/config/site';
 import { intlLocale } from '@/lib/i18n/locale';
 import { contactJsonLd, contactMetadata } from './contactMetadata';
 
-const launch = vi.hoisted(() => ({ german: true }));
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
 
-vi.mock('@/config/launch', () => ({
-    get GERMAN_LIVE() {
-        return launch.german;
-    },
-}));
+vi.mock('@/config/launch', () => launch.module);
 
 describe('contactMetadata', () => {
     afterEach(() => {
-        launch.german = true;
+        launch.reset();
     });
 
     it('should use the dictionary\'s title as it is, with the page as canonical', () => {

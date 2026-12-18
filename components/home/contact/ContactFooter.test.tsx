@@ -13,13 +13,9 @@ import { ConsentProvider } from '@/components/consent/ConsentContext';
 import { CookieConsent } from '@/components/consent/CookieConsent';
 import { ContactFooter } from './ContactFooter';
 
-const launch = vi.hoisted(() => ({ legalNotice: true }));
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
 
-vi.mock('@/config/launch', () => ({
-    get LEGAL_NOTICE_LIVE() {
-        return launch.legalNotice;
-    },
-}));
+vi.mock('@/config/launch', () => launch.module);
 
 /** jsdom cannot navigate, and logs loudly when a test clicks a real link. */
 const blockNavigation = () => {
@@ -56,7 +52,7 @@ describe('ContactFooter', () => {
     });
 
     afterEach(() => {
-        launch.legalNotice = true;
+        launch.reset();
         observers.restore();
         restoreMedia();
         restoreNavigation();
@@ -92,7 +88,7 @@ describe('ContactFooter', () => {
         // Assert
         expect(screen.queryByRole('link', { name: 'Legal notice' })).not.toBeInTheDocument();
         expect(screen.getAllByRole('link').map(link => link.textContent)).toEqual(
-            expect.arrayContaining(['GitHub', 'LinkedIn', 'Blog', 'Privacy', 'Contact']),
+            ['Source on GitHub', 'GitHub', 'LinkedIn', 'Blog', 'Privacy', 'Contact', 'Back to top'],
         );
     });
 

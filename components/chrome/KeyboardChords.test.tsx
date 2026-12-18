@@ -1,16 +1,12 @@
 /**
- * Tests for the page's keyboard layer.
- *
- * The rule worth protecting is that a single-letter shortcut never fires while
- * the user is typing — the hero headline is a real editor, so a `g` that
- * scrolled the page away mid-sentence would be a bug the user cannot undo.
+ * Tests for the page's keyboard layer: what each shortcut and chord does.
+ * What keeps them from firing (typing, a modifier, an open overlay, a repeat,
+ * the single-key switch) is in KeyboardChords.guards.test.tsx.
  */
 
-import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render } from '@testing-library/react';
-import { installMatchMedia } from '../../test/motionEnv';
-import { KeyboardChords } from './KeyboardChords';
-import { setPreference } from './preferences';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act } from '@testing-library/react';
+import { type ChordsHarness, press, setUpChords } from '../../test/keyboardChordsHarness';
 import hintStyles from './ChordHint.module.css';
 
 const push = vi.fn();
@@ -21,94 +17,57 @@ vi.mock('next/navigation', () => ({
     useRouter: () => router,
 }));
 
-const launch = vi.hoisted(() => ({ german: true }));
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
 
-vi.mock('@/config/launch', () => ({
-    get GERMAN_LIVE() {
-        return launch.german;
-    },
-}));
-
-const press = (key: string, options: KeyboardEventInit & { target?: Element } = {}) => {
-    const { target, ...init } = options;
-    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
-
-    // Wrapped: arming a chord sets state, which React expects inside act.
-    act(() => {
-        (target ?? document.body).dispatchEvent(event);
-    });
-
-    return event;
-};
+vi.mock('@/config/launch', () => launch.module);
 
 describe('<KeyboardChords>', () => {
-    let restoreMedia: () => void;
-    let onTogglePalette: Mock<() => void>;
-    let onOpenShortcuts: Mock<() => void>;
-    let scrollTo: Mock<(...args: unknown[]) => void>;
-
-    const mount = (overlayOpen = false) => render(
-        <KeyboardChords
-            overlayOpen={overlayOpen}
-            onTogglePalette={onTogglePalette}
-            onOpenShortcuts={onOpenShortcuts}
-        />,
-    );
+    let chords: ChordsHarness;
 
     beforeEach(() => {
-        vi.useFakeTimers();
-        restoreMedia = installMatchMedia();
-        onTogglePalette = vi.fn();
-        onOpenShortcuts = vi.fn();
-        scrollTo = vi.fn();
-        window.scrollTo = scrollTo;
-        delete document.documentElement.dataset.theme;
-        localStorage.clear();
-        setPreference('singleKeyShortcuts', true);
+        chords = setUpChords();
         push.mockClear();
     });
 
     afterEach(() => {
-        launch.german = true;
-        vi.useRealTimers();
-        restoreMedia();
-        document.body.innerHTML = '';
+        launch.reset();
+        chords.restore();
     });
 
     it('should open the palette on ctrl+k', () => {
-        mount();
+        chords.mount();
         press('k', { ctrlKey: true });
 
-        expect(onTogglePalette).toHaveBeenCalledTimes(1);
+        expect(chords.onTogglePalette).toHaveBeenCalledTimes(1);
     });
 
     it('should open the palette on meta+k', () => {
-        mount();
+        chords.mount();
         press('k', { metaKey: true });
 
-        expect(onTogglePalette).toHaveBeenCalledTimes(1);
+        expect(chords.onTogglePalette).toHaveBeenCalledTimes(1);
     });
 
     it('should still reach the palette from inside an input', () => {
-        mount();
+        chords.mount();
 
         const input = document.createElement('input');
 
         document.body.appendChild(input);
         press('k', { metaKey: true, target: input });
 
-        expect(onTogglePalette).toHaveBeenCalledTimes(1);
+        expect(chords.onTogglePalette).toHaveBeenCalledTimes(1);
     });
 
     it('should open the shortcuts list on ?', () => {
-        mount();
+        chords.mount();
         press('?');
 
-        expect(onOpenShortcuts).toHaveBeenCalledTimes(1);
+        expect(chords.onOpenShortcuts).toHaveBeenCalledTimes(1);
     });
 
     it('should switch the theme on t', () => {
-        mount();
+        chords.mount();
         press('t');
 
         expect(document.documentElement.dataset.theme).toBe('light');
@@ -118,7 +77,7 @@ describe('<KeyboardChords>', () => {
         const replace = vi.fn();
 
         vi.stubGlobal('location', { pathname: '/services', search: '', hash: '', replace });
-        mount();
+        chords.mount();
         press('l');
         vi.unstubAllGlobals();
 
@@ -131,7 +90,7 @@ describe('<KeyboardChords>', () => {
 
         launch.german = false;
         vi.stubGlobal('location', { pathname: '/services', search: '', hash: '', replace });
-        mount();
+        chords.mount();
         press('l');
         vi.unstubAllGlobals();
 
@@ -147,7 +106,7 @@ describe('<KeyboardChords>', () => {
         section.scrollIntoView = scrollIntoView;
         document.body.appendChild(section);
 
-        mount();
+        chords.mount();
         press('g');
         press('w');
 
@@ -155,15 +114,15 @@ describe('<KeyboardChords>', () => {
     });
 
     it('should scroll to the top for the g h chord', () => {
-        mount();
+        chords.mount();
         press('g');
         press('h');
 
-        expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
+        expect(chords.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
     });
 
     it('should show the pending chord hint while g is armed', () => {
-        const { container } = mount();
+        const { container } = chords.mount();
 
         press('g');
 
@@ -171,7 +130,7 @@ describe('<KeyboardChords>', () => {
     });
 
     it('should hide the chord hint again once the window expires', () => {
-        const { container } = mount();
+        const { container } = chords.mount();
 
         press('g');
         act(() => {
@@ -189,7 +148,7 @@ describe('<KeyboardChords>', () => {
         section.scrollIntoView = scrollIntoView;
         document.body.appendChild(section);
 
-        mount();
+        chords.mount();
         press('g');
         act(() => {
             vi.advanceTimersByTime(1500);
@@ -199,62 +158,6 @@ describe('<KeyboardChords>', () => {
         expect(scrollIntoView).not.toHaveBeenCalled();
     });
 
-    it('should ignore a chord typed into an input', () => {
-        const scrollIntoView = vi.fn();
-        const input = document.createElement('input');
-        const section = document.createElement('section');
-
-        section.id = 'work';
-        section.scrollIntoView = scrollIntoView;
-        document.body.append(input, section);
-
-        mount();
-        press('g', { target: input });
-        press('w', { target: input });
-
-        expect(scrollIntoView).not.toHaveBeenCalled();
-    });
-
-    it('should ignore t typed into a textarea', () => {
-        const area = document.createElement('textarea');
-
-        document.body.appendChild(area);
-
-        mount();
-        press('t', { target: area });
-
-        expect(document.documentElement.dataset.theme).toBeUndefined();
-    });
-
-    it('should ignore t typed into a contenteditable element', () => {
-        const editor = document.createElement('div');
-
-        Object.defineProperty(editor, 'isContentEditable', { value: true });
-        document.body.appendChild(editor);
-
-        mount();
-        press('t', { target: editor });
-
-        expect(document.documentElement.dataset.theme).toBeUndefined();
-    });
-
-    it('should ignore a shortcut pressed with a modifier held', () => {
-        mount();
-        press('t', { ctrlKey: true });
-        press('t', { altKey: true });
-
-        expect(document.documentElement.dataset.theme).toBeUndefined();
-    });
-
-    it('should stand down while an overlay is open', () => {
-        mount(true);
-        press('t');
-        press('?');
-
-        expect(document.documentElement.dataset.theme).toBeUndefined();
-        expect(onOpenShortcuts).not.toHaveBeenCalled();
-    });
-
     it('should move focus to the section it jumps to', () => {
         const section = document.createElement('section');
 
@@ -262,7 +165,7 @@ describe('<KeyboardChords>', () => {
         section.scrollIntoView = vi.fn();
         document.body.appendChild(section);
 
-        mount();
+        chords.mount();
         press('g');
         press('w');
 
@@ -271,73 +174,15 @@ describe('<KeyboardChords>', () => {
     });
 
     it('should route to the homepage section when it is not on this page', () => {
-        mount();
+        chords.mount();
         press('g');
         press('w');
 
         expect(push).toHaveBeenCalledWith('/#work');
     });
 
-    it('should ignore auto-repeated key presses', () => {
-        mount();
-        press('t', { repeat: true });
-        press('k', { metaKey: true, repeat: true });
-
-        expect(document.documentElement.dataset.theme).toBeUndefined();
-        expect(onTogglePalette).not.toHaveBeenCalled();
-    });
-
-    describe('with single-key shortcuts switched off', () => {
-        beforeEach(() => {
-            setPreference('singleKeyShortcuts', false);
-        });
-
-        it('should ignore t, l, ? and the g chords', () => {
-            const scrollIntoView = vi.fn();
-            const section = document.createElement('section');
-
-            section.id = 'work';
-            section.scrollIntoView = scrollIntoView;
-            document.body.appendChild(section);
-
-            mount();
-            press('t');
-            press('l');
-            press('?');
-            press('g');
-            press('w');
-
-            expect(localStorage.getItem('sk-lang')).toBeNull();
-
-            expect(document.documentElement.dataset.theme).toBeUndefined();
-            expect(onOpenShortcuts).not.toHaveBeenCalled();
-            expect(scrollIntoView).not.toHaveBeenCalled();
-        });
-
-        it('should keep the command menu shortcut working', () => {
-            mount();
-            press('k', { metaKey: true });
-
-            expect(onTogglePalette).toHaveBeenCalledTimes(1);
-        });
-
-        it('should remember the choice across visits', () => {
-            expect(localStorage.getItem('sk-single-key-shortcuts')).toBe('off');
-        });
-
-        it('should pick the shortcuts back up once switched on again', () => {
-            mount();
-            act(() => {
-                setPreference('singleKeyShortcuts', true);
-            });
-            press('t');
-
-            expect(document.documentElement.dataset.theme).toBe('light');
-        });
-    });
-
     it('should stop listening once unmounted', () => {
-        mount().unmount();
+        chords.mount().unmount();
         press('t');
 
         expect(document.documentElement.dataset.theme).toBeUndefined();

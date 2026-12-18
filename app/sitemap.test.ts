@@ -5,18 +5,13 @@ import { siteConfig } from '@/config/site';
 import sitemap from './sitemap';
 import robots from './robots';
 
-const launch = vi.hoisted(() => ({ legalNotice: true }));
+// Off: the English entries alone; sitemap.languages.test.ts covers German.
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches({ german: false }));
 
-vi.mock('@/config/launch', () => ({
-    // Off: the English entries alone; sitemap.languages.test.ts covers German.
-    GERMAN_LIVE: false,
-    get LEGAL_NOTICE_LIVE() {
-        return launch.legalNotice;
-    },
-}));
+vi.mock('@/config/launch', () => launch.module);
 
 afterEach(() => {
-    launch.legalNotice = true;
+    launch.reset();
 });
 
 describe('sitemap', () => {

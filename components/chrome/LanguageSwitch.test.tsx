@@ -11,13 +11,9 @@ import { LocaleProvider } from '@/lib/i18n/LocaleContext';
 import { LanguageSwitch } from './LanguageSwitch';
 
 const navigation = vi.hoisted(() => ({ pathname: '/' }));
-const launch = vi.hoisted(() => ({ german: true }));
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
 
-vi.mock('@/config/launch', () => ({
-    get GERMAN_LIVE() {
-        return launch.german;
-    },
-}));
+vi.mock('@/config/launch', () => launch.module);
 
 vi.mock('next/navigation', () => ({
     usePathname: () => navigation.pathname,
@@ -44,7 +40,7 @@ describe('<LanguageSwitch> Component', () => {
     });
 
     afterEach(() => {
-        launch.german = true;
+        launch.reset();
         localStorage.clear();
         vi.unstubAllGlobals();
     });

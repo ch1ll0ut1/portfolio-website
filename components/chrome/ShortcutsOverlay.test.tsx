@@ -12,13 +12,9 @@ import { installMatchMedia } from '../../test/motionEnv';
 import { ShortcutsOverlay } from './ShortcutsOverlay';
 import { readPreference, setPreference } from './preferences';
 
-const launch = vi.hoisted(() => ({ german: true }));
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
 
-vi.mock('@/config/launch', () => ({
-    get GERMAN_LIVE() {
-        return launch.german;
-    },
-}));
+vi.mock('@/config/launch', () => launch.module);
 
 describe('<ShortcutsOverlay>', () => {
     let restoreMedia: () => void;
@@ -42,7 +38,7 @@ describe('<ShortcutsOverlay>', () => {
     });
 
     afterEach(() => {
-        launch.german = true;
+        launch.reset();
         restoreMedia();
     });
 

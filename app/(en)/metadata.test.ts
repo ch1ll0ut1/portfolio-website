@@ -28,13 +28,9 @@ vi.mock('next/font/google', () => {
     return { Bricolage_Grotesque: font, Martian_Mono: font, Schibsted_Grotesk: font };
 });
 
-const launch = vi.hoisted(() => ({ german: true }));
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
 
-vi.mock('@/config/launch', () => ({
-    get GERMAN_LIVE() {
-        return launch.german;
-    },
-}));
+vi.mock('@/config/launch', () => launch.module);
 
 /** The metadata of the pages that name their twin, imported afresh with German on or off. */
 const freshMetadata = async (german: boolean) => {
@@ -59,7 +55,7 @@ const pages: [string, Metadata][] = [
 
 describe.each([true, false])('route language links, German offered: %s', (german) => {
     afterEach(() => {
-        launch.german = true;
+        launch.reset();
     });
 
     it('should announce the RSS feed on the writing index', async () => {

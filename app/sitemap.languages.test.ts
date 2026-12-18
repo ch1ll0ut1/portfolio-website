@@ -10,15 +10,10 @@ import { caseStudies } from '@/config/caseStudies';
 import { siteConfig } from '@/config/site';
 import sitemap from './sitemap';
 
-const launch = vi.hoisted(() => ({ german: true }));
+// The legal notice on, so its twin is listed like every other page's.
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches({ legalNotice: true }));
 
-vi.mock('@/config/launch', () => ({
-    get GERMAN_LIVE() {
-        return launch.german;
-    },
-    // On, so the legal notice's twin is listed like every other page's.
-    LEGAL_NOTICE_LIVE: true,
-}));
+vi.mock('@/config/launch', () => launch.module);
 
 describe('sitemap languages', () => {
     const pathOf = (url: string) => new URL(url).pathname;
@@ -106,7 +101,7 @@ describe('sitemap while German is off', () => {
     const isGerman = (url: string) => /^\/de(\/|$)/.test(new URL(url).pathname);
 
     afterEach(() => {
-        launch.german = true;
+        launch.reset();
     });
 
     it('should list only the English pages, dated as before and naming no translation', () => {

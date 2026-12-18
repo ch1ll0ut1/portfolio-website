@@ -9,13 +9,9 @@ import { siteConfig } from '@/config/site';
 import { BOOT_SCRIPT } from '@/lib/bootScript';
 import GlobalNotFound, { metadata } from './global-not-found';
 
-const launch = vi.hoisted(() => ({ german: true }));
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
 
-vi.mock('@/config/launch', () => ({
-    get GERMAN_LIVE() {
-        return launch.german;
-    },
-}));
+vi.mock('@/config/launch', () => launch.module);
 
 vi.mock('next/font/google', () => {
     const font = () => ({ className: '', style: { fontFamily: 'Font' } });
@@ -27,7 +23,7 @@ const renderDocument = () => new DOMParser().parseFromString(renderToStaticMarku
 
 describe('GlobalNotFound', () => {
     afterEach(() => {
-        launch.german = true;
+        launch.reset();
     });
 
     it('should render an English document with the boot script, its own panel styles and the 404 panel', () => {

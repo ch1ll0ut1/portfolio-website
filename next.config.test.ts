@@ -7,19 +7,13 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { siteConfig } from './config/site';
+import { germanFallbackRewrites } from './lib/i18n/languageRoutes';
 import nextConfig from './next.config';
 
-const launch = vi.hoisted(() => ({ german: true, legalNotice: true }));
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
 const guard = vi.hoisted(() => vi.fn());
 
-vi.mock('@/config/launch', () => ({
-    get GERMAN_LIVE() {
-        return launch.german;
-    },
-    get LEGAL_NOTICE_LIVE() {
-        return launch.legalNotice;
-    },
-}));
+vi.mock('@/config/launch', () => launch.module);
 
 vi.mock('./config/legalNotice/provider', async importOriginal => ({
     ...await importOriginal<typeof import('./config/legalNotice/provider')>(),
@@ -36,8 +30,7 @@ const redirectsFor = async (host: string) => {
 };
 
 afterEach(() => {
-    launch.german = true;
-    launch.legalNotice = true;
+    launch.reset();
 });
 
 describe('next.config.ts legal notice guard', () => {
@@ -101,6 +94,13 @@ describe('next.config.ts redirects', () => {
 });
 
 describe('next.config.ts rewrites', () => {
+    // Only that the switch reaches the rule; the rule itself is checked in lib/i18n/languageRoutes.test.ts.
+    it.each([true, false])('should pass the German switch to the German 404 fallback, offered: %s', async (german) => {
+        launch.german = german;
+
+        expect(await nextConfig.rewrites?.()).toMatchObject({ fallback: germanFallbackRewrites(german) });
+    });
+
     it('should keep serving the English share cards at their old URLs', async () => {
         const rewrites = await nextConfig.rewrites?.();
 
@@ -109,21 +109,6 @@ describe('next.config.ts rewrites', () => {
                 { source: '/work/:slug/opengraph-image', destination: '/work/:slug/opengraph-image-j99tbg' },
             ]),
         });
-    });
-
-    // Fallback: after every page and dynamic route, so real German pages are never shadowed.
-    it('should send every German path no page claims to the German 404, after all routes', async () => {
-        const rewrites = await nextConfig.rewrites?.();
-
-        expect(rewrites).toMatchObject({
-            fallback: [{ source: '/de/:path+', destination: '/de/nicht-gefunden' }],
-        });
-    });
-
-    it('should leave the German 404 out while German is off, where every German path is redirected', async () => {
-        launch.german = false;
-
-        expect(await nextConfig.rewrites?.()).toMatchObject({ fallback: [] });
     });
 });
 

@@ -26,19 +26,15 @@ vi.mock('next/navigation', () => ({
     }),
 }));
 
-const launch = vi.hoisted(() => ({ german: true }));
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
 
-vi.mock('@/config/launch', () => ({
-    get GERMAN_LIVE() {
-        return launch.german;
-    },
-}));
+vi.mock('@/config/launch', () => launch.module);
 
 const params = (slug: string) => Promise.resolve({ slug });
 
 describe('/blog/[slug]', () => {
     afterEach(() => {
-        launch.german = true;
+        launch.reset();
         vi.clearAllMocks();
     });
 

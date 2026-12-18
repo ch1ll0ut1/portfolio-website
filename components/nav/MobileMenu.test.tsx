@@ -25,13 +25,9 @@ vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: navigation.push }),
 }));
 
-const launch = vi.hoisted(() => ({ german: true }));
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
 
-vi.mock('@/config/launch', () => ({
-    get GERMAN_LIVE() {
-        return launch.german;
-    },
-}));
+vi.mock('@/config/launch', () => launch.module);
 
 const menuButton = () => screen.getByRole('button', { name: /^(Menu|Menü)$/ });
 
@@ -59,7 +55,7 @@ describe('<MobileMenu> Component', () => {
     });
 
     afterEach(() => {
-        launch.german = true;
+        launch.reset();
         restoreMedia();
     });
 

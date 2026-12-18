@@ -3,17 +3,13 @@ import { render, screen } from '@testing-library/react';
 import { links } from '@/config/links';
 import { PrivacyPolicy } from './PrivacyPolicy';
 
-const launch = vi.hoisted(() => ({ legalNotice: true }));
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
 
-vi.mock('@/config/launch', () => ({
-    get LEGAL_NOTICE_LIVE() {
-        return launch.legalNotice;
-    },
-}));
+vi.mock('@/config/launch', () => launch.module);
 
 describe('PrivacyPolicy', () => {
     afterEach(() => {
-        launch.legalNotice = true;
+        launch.reset();
     });
 
     it('should show the date it was given, not the day it was rendered', () => {

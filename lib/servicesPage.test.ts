@@ -9,13 +9,9 @@ import { siteConfig } from '@/config/site';
 import { servicesJsonLd, servicesMetadata } from './servicesPage';
 import { PERSON_ID } from './structuredData';
 
-const launch = vi.hoisted(() => ({ german: true }));
+const launch = await vi.hoisted(async () => (await import('@/test/launchSwitches')).launchSwitches());
 
-vi.mock('@/config/launch', () => ({
-    get GERMAN_LIVE() {
-        return launch.german;
-    },
-}));
+vi.mock('@/config/launch', () => launch.module);
 
 const languages = {
     'en': '/services',
@@ -25,7 +21,7 @@ const languages = {
 
 describe('servicesMetadata', () => {
     afterEach(() => {
-        launch.german = true;
+        launch.reset();
     });
 
     it.each([
