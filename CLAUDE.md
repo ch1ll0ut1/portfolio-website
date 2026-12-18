@@ -38,6 +38,7 @@ pnpm a11y-check     # axe-core scan (WCAG 2.2 AA) of every route type in both
 Both take `--base http://localhost:<port>` and sample articles from the running
 server's `/sitemap.xml`, which lists only published posts. The visual check's
 modules live in `scripts/visual-check/`.
+Both launch Playwright's own Chromium: run `pnpm exec playwright install chromium` once per machine.
 
 ## Architecture Overview
 
@@ -65,7 +66,7 @@ app/                    # Next.js app router pages
 ├── de/                # German twins under their root layout (<html lang="de">):
 │                      #   thin routes over the shared page bodies with 'de',
 │                      #   one static German 404 that unknown /de paths are rewritten to
-│                      #   (fallback rewrite in next.config.ts), and the German error page
+│                      #   (fallback rewrite in next.config.ts, while `german` is on), and the German error page
 ├── global-not-found.tsx # 404 for unmatched URLs: a whole document, imports only globals.css
 ├── globals.css        # Global styles
 └── ...                # Metadata routes (sitemap, robots, manifest, icons, feed.xml), global-error
@@ -90,6 +91,8 @@ components/            # React components organized by domain
 config/               # Section data and types, one file per section
 ├── blog/             # Blog posts (`posts.ts`: `published`, `featured`) and their words per language
 ├── contact/          # Contact form fields, topics, limits, action codes; page and form copy
+├── launch.json       # Launch switches: which parts of the site are live (see Launch switches)
+├── launch.ts         # Its TypeScript reader: GERMAN_LIVE, LEGAL_NOTICE_LIVE
 ├── sections.ts       # Section ids and nav order
 └── ...               # career, caseStudies, engagements, proof, processSteps, ...
 
@@ -100,12 +103,14 @@ lib/                  # Utilities and shared logic
 ├── analytics.ts      # GA4 event helpers
 ├── contact/          # Server-only contact form: validation, spam checks, Resend call
 ├── content/          # Server-only file reads: post markdown, image sizes
-├── i18n/             # Locales, the EN/DE URL map, LocaleProvider, useCopy, page and layout metadata
+├── i18n/             # Locales, the EN/DE URL map, LocaleProvider, useCopy, page and layout metadata,
+│                     #   and the /de → English redirects while German is off (languageRoutes.ts)
 ├── motion/           # Ticker, scroll store and the motion hooks
 └── og/               # Share cards and icons: layout, fonts, `ogPalette` literals
 
 scripts/              # Tooling
 ├── a11y-check.mjs    # axe-core accessibility scan
+├── launch.mjs        # Reads config/launch.json for the check scripts; stops on a broken file
 ├── visual-check.mjs  # Playwright visual sweep (entry)
 └── visual-check/     # Its modules: options, routes, sitemap sample, page probes
 ```
@@ -201,6 +206,7 @@ Blog content is managed through:
   pointing to LinkedIn (fail closed, not silent).
 - **Rate limit**: `checkRateLimit('contact-form')` from `@vercel/firewall` in
   `lib/contact/rateLimit.ts`, against a dashboard rule (README has the steps).
+  `npx vercel firewall rules list` shows whether it is live.
   A missing rule or a failed check lets the submission on to BotID.
 - **On Vercel or not** is `runsOnVercel()` in `lib/contact/contactConfig.ts`:
   `VERCEL=1` from the process env, never from the request.
@@ -225,6 +231,7 @@ The project enforces strict coding standards:
 
 - **Vitest** as test runner: `.ts` tests run in Node, `.tsx` tests (and the `.ts` tests listed in `DOM_TS_TESTS` in `vitest.config.ts`) in jsdom. A new `.ts` test that touches `document`/`window` goes on that list
 - **No test globals**: tests import `describe`/`it`/`expect`/`vi` from `vitest`; jest-dom matchers come from `test/setup.ts`. `test/itemAt.ts` indexes into a list in a test without a `!`
+- **Launch switches in tests**: a component that reads `@/config/launch` is tested in both states through `test/launchSwitches.ts` (one `vi.hoisted` call, `vi.mock('@/config/launch', () => launch.module)`, `launch.reset()` in `afterEach`)
 - **Testing Library** for React component testing  
 - **Co-located tests** alongside source files
 - **Behavior-focused testing**: Tests focus on component behavior vs implementation details
