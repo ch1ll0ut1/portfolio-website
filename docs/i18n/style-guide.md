@@ -226,7 +226,7 @@ Code-Review-Prozess" and "ein Startup-Team". Plurals follow English: "Startups",
 | Switch color theme | Farbschema wechseln |
 | Cookie settings / Cookie preferences | Cookie-Einstellungen |
 | Accept all / Reject all / Customize / Save preferences | Alle akzeptieren / Alle ablehnen / Anpassen / Auswahl speichern |
-| Essential cookies / Analytics cookies | Notwendige Cookies / Statistik-Cookies |
+| Essential storage / Analytics cookies | Notwendige Speicherung / Statistik-Cookies |
 | consent / Change or withdraw consent | Einwilligung / Einwilligung ändern oder widerrufen |
 | Taking on new projects | Offen für neue Projekte |
 | Software architect & tech lead | Softwarearchitekt & Tech Lead |

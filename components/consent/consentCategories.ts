@@ -14,7 +14,7 @@ export interface ConsentCategory {
     key: keyof ConsentState;
     title: string;
     description: string;
-    /** Essential cookies cannot be switched off, so the row prints a badge. */
+    /** Essential storage cannot be switched off, so the row prints a badge. */
     locked: boolean;
 }
 
