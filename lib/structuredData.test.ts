@@ -284,14 +284,23 @@ describe('structuredData', () => {
 
         it('should link the English original and its German translation both ways', () => {
             // Act
-            const english = blogPostingSchema(post, 'en');
-            const german = blogPostingSchema(post, 'de');
+            const english = blogPostingSchema(post, 'en', true);
+            const german = blogPostingSchema(post, 'de', true);
 
             // Assert
             expect(english.workTranslation).toEqual({ '@type': 'BlogPosting', 'url': `${siteConfig.url}/de/blog/a-post`, 'inLanguage': 'de-DE' });
             expect(german.translationOfWork).toEqual({ '@type': 'BlogPosting', 'url': `${siteConfig.url}/blog/a-post`, 'inLanguage': 'en-US' });
             expect(english).not.toHaveProperty('translationOfWork');
             expect(german).not.toHaveProperty('workTranslation');
+        });
+
+        it.each(['en', 'de'] as const)('should link the %s post to no translation while German is off', (locale) => {
+            // Act
+            const schema = blogPostingSchema(post, locale, false);
+
+            // Assert
+            expect(schema).not.toHaveProperty('workTranslation');
+            expect(schema).not.toHaveProperty('translationOfWork');
         });
 
         it('should date the post in Bangkok time', () => {

@@ -21,6 +21,14 @@ vi.mock('next/navigation', () => ({
     useRouter: () => router,
 }));
 
+const launch = vi.hoisted(() => ({ german: true }));
+
+vi.mock('@/config/launch', () => ({
+    get GERMAN_LIVE() {
+        return launch.german;
+    },
+}));
+
 const press = (key: string, options: KeyboardEventInit & { target?: Element } = {}) => {
     const { target, ...init } = options;
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
@@ -61,6 +69,7 @@ describe('<KeyboardChords>', () => {
     });
 
     afterEach(() => {
+        launch.german = true;
         vi.useRealTimers();
         restoreMedia();
         document.body.innerHTML = '';
@@ -115,6 +124,19 @@ describe('<KeyboardChords>', () => {
 
         expect(replace).toHaveBeenCalledWith('/de/leistungen');
         expect(localStorage.getItem('sk-lang')).toBe('de');
+    });
+
+    it('should do nothing on l while German is off', () => {
+        const replace = vi.fn();
+
+        launch.german = false;
+        vi.stubGlobal('location', { pathname: '/services', search: '', hash: '', replace });
+        mount();
+        press('l');
+        vi.unstubAllGlobals();
+
+        expect(replace).not.toHaveBeenCalled();
+        expect(localStorage.getItem('sk-lang')).toBeNull();
     });
 
     it('should jump to a section when g is followed by its chord', () => {

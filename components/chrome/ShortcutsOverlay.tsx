@@ -2,6 +2,7 @@
 
 import { type CSSProperties, type FC, useCallback, useRef } from 'react';
 import type { ChromeCopy } from '@/config/chrome/types';
+import { GERMAN_LIVE } from '@/config/launch';
 import { useCopy } from '@/lib/i18n/CopyContext';
 import { Overlay } from './Overlay';
 import { orderedChordSections } from './orderedChordSections';
@@ -41,6 +42,7 @@ export const ShortcutsOverlay: FC<Props> = ({ open, onClose }) => {
     const closeRef = useRef<HTMLButtonElement>(null);
     const apple = useApplePlatform();
     const singleKeys = usePreference('singleKeyShortcuts');
+    const shortcuts = buildShortcuts(apple, copy, GERMAN_LIVE);
 
     const handleKeyDown = useCallback((event: KeyboardEvent) => {
         // `?` opened this, so `?` closes it again — while that key is live.
@@ -72,7 +74,7 @@ export const ShortcutsOverlay: FC<Props> = ({ open, onClose }) => {
                 </button>
             </div>
             <dl className={styles.list}>
-                {buildShortcuts(apple, copy).map((shortcut, index) => {
+                {shortcuts.map((shortcut, index) => {
                     const style: RowStyle = { '--i': index };
                     const singleKey = shortcut.keys.length === 1 || shortcut.keys[0] === 'G';
 
@@ -97,7 +99,7 @@ export const ShortcutsOverlay: FC<Props> = ({ open, onClose }) => {
             <div className={styles.setting}>
                 <label className={styles.settingLabel} htmlFor={SWITCH_ID}>
                     {copy.shortcuts.setting}
-                    <span className={styles.settingHint}>{copy.shortcuts.settingHint}</span>
+                    <span className={styles.settingHint}>{copy.shortcuts.settingHint(singleKeyList(shortcuts))}</span>
                 </label>
                 <input
                     className={styles.switch}
@@ -114,13 +116,17 @@ export const ShortcutsOverlay: FC<Props> = ({ open, onClose }) => {
     );
 };
 
-const buildShortcuts = (apple: boolean, { shortcuts, sections }: ChromeCopy): Shortcut[] => [
+/** The rows, in order; the language row only while German is offered. */
+const buildShortcuts = (apple: boolean, { shortcuts, sections }: ChromeCopy, german: boolean): Shortcut[] => [
     { keys: [apple ? '⌘' : 'Ctrl', 'K'], label: shortcuts.palette },
     { keys: ['T'], label: shortcuts.theme },
-    { keys: ['L'], label: shortcuts.language },
+    ...german ? [{ keys: ['L'], label: shortcuts.language }] : [],
     ...orderedChordSections.map(section => ({
         keys: ['G', section.chord.toUpperCase()],
         label: section.id === 'top' ? shortcuts.top : shortcuts.goTo(sections[section.id]),
     })),
     { keys: ['?'], label: shortcuts.help },
 ];
+
+/** The single keys among the rows, in list order ("T, L, ?"); the chords are named by the hint itself. */
+const singleKeyList = (shortcuts: Shortcut[]) => shortcuts.flatMap(({ keys }) => keys.length === 1 ? keys : []).join(', ');

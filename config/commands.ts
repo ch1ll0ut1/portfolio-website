@@ -9,6 +9,7 @@
  * the caller hands in: the palette has only its page's language.
  */
 
+import { GERMAN_LIVE } from '@/config/launch';
 import { type Locale, otherLocale } from '@/lib/i18n/locale';
 import { localizedPath } from '@/lib/i18n/paths';
 import { languageOffers } from './chrome/languageOffers';
@@ -73,11 +74,12 @@ const sectionKeywords: Partial<Record<SectionId, string>> = {
     work: 'case studies portfolio projects Referenzen Projekte',
 };
 
-const commandData: CommandData[] = [
+/** The commands apart from "Go to"; `L` is a shortcut only while German is offered. */
+const commandData = (german: boolean): CommandData[] => [
     { id: 'book-call', group: 'actions', hint: 'Calendly', keywords: CALL_WORDS, action: { type: 'external', url: links.calendly } },
     { id: 'switch-theme', group: 'actions', hint: 'T', action: { type: 'theme' } },
     { id: 'shortcuts', group: 'actions', hint: '?', action: { type: 'shortcuts' } },
-    { id: 'single-key-shortcuts', group: 'actions', hint: 'T, L, ?, G', action: { type: 'toggleSingleKeys' } },
+    { id: 'single-key-shortcuts', group: 'actions', hint: german ? 'T, L, ?, G' : 'T, ?, G', action: { type: 'toggleSingleKeys' } },
     { id: 'custom-cursor', group: 'actions', action: { type: 'toggleCursor' } },
     { id: 'cookie-settings', group: 'actions', action: { type: 'cookieSettings' } },
     { id: 'github', group: 'elsewhere', hint: 'ch1ll0ut1', action: { type: 'external', url: links.social.github } },
@@ -87,8 +89,11 @@ const commandData: CommandData[] = [
     { id: 'contact-form', group: 'elsewhere', keywords: CONTACT_WORDS, action: { type: 'route', href: '/contact' } },
 ];
 
-/** The palette's commands, in list order, told in `locale` with its chrome words, `copy`. */
-export const commandsFor = (locale: Locale, copy: ChromeCopy): Command[] => {
+/**
+ * The palette's commands, in list order, told in `locale` with its chrome
+ * words, `copy`. The language command is offered only while German is (`german`).
+ */
+export const commandsFor = (locale: Locale, copy: ChromeCopy, german = GERMAN_LIVE): Command[] => {
     const { sections, commands: words } = copy;
     // Labelled in the language it leads to, like the nav's switch.
     const languageCommand: Command = {
@@ -114,7 +119,7 @@ export const commandsFor = (locale: Locale, copy: ChromeCopy): Command[] => {
 
     return [
         ...goToCommands,
-        ...commandData.flatMap(({ id, group, hint, keywords, action }) => {
+        ...commandData(german).flatMap(({ id, group, hint, keywords, action }) => {
             const command: Command = {
                 id,
                 ...(keywords !== undefined && { keywords }),
@@ -124,7 +129,7 @@ export const commandsFor = (locale: Locale, copy: ChromeCopy): Command[] => {
                 action,
             };
 
-            return id === 'switch-theme' ? [command, languageCommand] : [command];
+            return id === 'switch-theme' && german ? [command, languageCommand] : [command];
         }),
     ];
 };

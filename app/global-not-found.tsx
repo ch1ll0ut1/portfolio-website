@@ -4,12 +4,13 @@ import Link from 'next/link';
 import './globals.css';
 import { GermanHomeLink } from '@/components/errors/GermanHomeLink';
 import { errorsCopy } from '@/config/errors';
+import { GERMAN_LIVE } from '@/config/launch';
 import { siteConfig } from '@/config/site';
 import { BOOT_SCRIPT } from '@/lib/bootScript';
 import { fontFamilies } from '@/lib/fonts';
 import { layoutMetadata, layoutViewport } from '@/lib/i18n/layoutMetadata';
 
-/** English, with one German line: the URL matched no route, so no language is known. */
+/** English, with one German line while German is offered: the URL matched no route, so no language is known. */
 const COPY = errorsCopy.en.notFound.page;
 
 export const metadata: Metadata = {
@@ -53,7 +54,8 @@ const PANEL_CSS = `
  * the German 404. A German reader who mistyped an English path gets one line
  * in German: this page has no nav and so no language switch, and without
  * JavaScript the boot script forwards no one. The link stores the choice as
- * the switch does (`GermanHomeLink`).
+ * the switch does (`GermanHomeLink`). While German is off (`GERMAN_LIVE`)
+ * that link is left out.
  */
 const GlobalNotFound: FC = () => {
     return (
@@ -74,9 +76,11 @@ const GlobalNotFound: FC = () => {
                                 <Link href="/" className="btn btn--primary">
                                     <span className="btn__label">{COPY.action}</span>
                                 </Link>
-                                <GermanHomeLink className="btn">
-                                    <span className="btn__label">{errorsCopy.de.homeInLanguage}</span>
-                                </GermanHomeLink>
+                                {GERMAN_LIVE && (
+                                    <GermanHomeLink className="btn">
+                                        <span className="btn__label">{errorsCopy.de.homeInLanguage}</span>
+                                    </GermanHomeLink>
+                                )}
                             </div>
                         </div>
                     </div>

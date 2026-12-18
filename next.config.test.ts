@@ -3,9 +3,17 @@
  * covered beside the policy, in lib/contentSecurityPolicy.test.ts.
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { siteConfig } from './config/site';
 import nextConfig from './next.config';
+
+const launch = vi.hoisted(() => ({ german: true }));
+
+vi.mock('@/config/launch', () => ({
+    get GERMAN_LIVE() {
+        return launch.german;
+    },
+}));
 
 /** The redirect rules whose host condition matches `host`. */
 const redirectsFor = async (host: string) => {
@@ -15,6 +23,10 @@ const redirectsFor = async (host: string) => {
         condition => condition.type === 'host' && new RegExp(`^${condition.value}$`).test(host),
     ));
 };
+
+afterEach(() => {
+    launch.german = true;
+});
 
 describe('next.config.ts redirects', () => {
     it('should send the Vercel project domain permanently to the canonical origin, path kept', async () => {
@@ -26,6 +38,25 @@ describe('next.config.ts redirects', () => {
             destination: `${siteConfig.url}/:path*`,
             permanent: true,
         });
+    });
+
+    // The host rule comes first, so a German URL on the project domain still reaches the canonical origin.
+    it('should move the project domain to the canonical origin ahead of the German redirects', async () => {
+        launch.german = false;
+        const rules = await nextConfig.redirects?.() ?? [];
+
+        expect(rules[0]).toMatchObject({ source: '/:path*', has: [{ type: 'host' }] });
+        expect(rules.slice(1)).not.toHaveLength(0);
+        rules.slice(1).forEach((rule) => {
+            expect(rule.has, rule.source).toBeUndefined();
+            expect(rule.source, rule.source).toMatch(/^\/de(\/|$)/);
+        });
+    });
+
+    it('should redirect no German path while German is offered', async () => {
+        const rules = await nextConfig.redirects?.() ?? [];
+
+        expect(rules.map(rule => rule.source)).toEqual(['/:path*']);
     });
 
     it.each([
@@ -60,6 +91,12 @@ describe('next.config.ts rewrites', () => {
         expect(rewrites).toMatchObject({
             fallback: [{ source: '/de/:path+', destination: '/de/nicht-gefunden' }],
         });
+    });
+
+    it('should leave the German 404 out while German is off, where every German path is redirected', async () => {
+        launch.german = false;
+
+        expect(await nextConfig.rewrites?.()).toMatchObject({ fallback: [] });
     });
 });
 

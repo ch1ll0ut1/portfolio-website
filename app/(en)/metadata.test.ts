@@ -2,11 +2,13 @@
  * Tests for the share and robots metadata of the static routes. Next merges
  * metadata one top-level key at a time, so whatever a page sets for `twitter`,
  * `openGraph` or `robots` replaces the layout's value whole; these pin what
- * each page ends up with on its own.
+ * each page ends up with on its own. The pages' metadata is built at import,
+ * with German offered; the language links are checked again on a fresh import
+ * with German off.
  */
 
 import type { Metadata } from 'next';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { siteConfig, siteTitle } from '@/config/site';
 import { feedAlternateTypes } from '@/lib/feed';
 import { metadata as postNotFound } from './blog/[slug]/not-found';
@@ -26,6 +28,26 @@ vi.mock('next/font/google', () => {
     return { Bricolage_Grotesque: font, Martian_Mono: font, Schibsted_Grotesk: font };
 });
 
+const launch = vi.hoisted(() => ({ german: true }));
+
+vi.mock('@/config/launch', () => ({
+    get GERMAN_LIVE() {
+        return launch.german;
+    },
+}));
+
+/** The metadata of the pages that name their twin, imported afresh with German on or off. */
+const freshMetadata = async (german: boolean) => {
+    launch.german = german;
+    vi.resetModules();
+    const [homePage, blogPage, contactPage] = await Promise.all([import('./page'), import('./blog/page'), import('./contact/page')]);
+
+    return { home: homePage.metadata, blog: blogPage.metadata, contact: contactPage.metadata };
+};
+
+/** The language map a page carries: both twins while German is offered, none otherwise. */
+const languagesOf = (german: boolean, en: string, de: string) => german ? { languages: { 'en': en, 'de': de, 'x-default': en } } : {};
+
 const pages: [string, Metadata][] = [
     ['/', home],
     ['/blog', blog],
@@ -34,6 +56,32 @@ const pages: [string, Metadata][] = [
     ['/contact', contact],
     ['/services', services],
 ];
+
+describe.each([true, false])('route language links, German offered: %s', (german) => {
+    afterEach(() => {
+        launch.german = true;
+    });
+
+    it('should announce the RSS feed on the writing index', async () => {
+        const { blog: fresh } = await freshMetadata(german);
+
+        expect(fresh.alternates).toEqual({ canonical: '/blog', ...languagesOf(german, '/blog', '/de/blog'), types: feedAlternateTypes('en') });
+    });
+
+    it('should name the German homepage as the homepage\'s translation only while German is offered, and announce the feed', async () => {
+        const { home: fresh } = await freshMetadata(german);
+
+        expect(fresh.alternates).toEqual({ canonical: '/', ...languagesOf(german, '/', '/de'), types: feedAlternateTypes('en') });
+        expect(fresh.openGraph).toMatchObject({ url: siteConfig.url });
+        expect(fresh.openGraph?.alternateLocale).toEqual(german ? ['de_DE'] : undefined);
+    });
+
+    it('should give /contact its canonical URL and the language map', async () => {
+        const { contact: fresh } = await freshMetadata(german);
+
+        expect(fresh.alternates).toEqual({ canonical: '/contact', ...languagesOf(german, '/contact', '/de/kontakt') });
+    });
+});
 
 describe('route metadata', () => {
     it.each(pages)('should give %s the large-image card', (_route, metadata) => {
@@ -51,23 +99,6 @@ describe('route metadata', () => {
 
     it.each([...pages, ['layout', layout] as [string, Metadata]])('should set no meta keywords on %s', (_route, metadata) => {
         expect(metadata).not.toHaveProperty('keywords');
-    });
-
-    it('should announce the RSS feed on the writing index', () => {
-        expect(blog.alternates).toEqual({
-            canonical: '/blog',
-            languages: { 'en': '/blog', 'de': '/de/blog', 'x-default': '/blog' },
-            types: feedAlternateTypes('en'),
-        });
-    });
-
-    it('should name the German homepage as the homepage\'s translation and announce the feed', () => {
-        expect(home.alternates).toEqual({
-            canonical: '/',
-            languages: { 'en': '/', 'de': '/de', 'x-default': '/' },
-            types: feedAlternateTypes('en'),
-        });
-        expect(home.openGraph).toMatchObject({ url: siteConfig.url, alternateLocale: ['de_DE'] });
     });
 
     it('should title the homepage with the positioning, within 60 characters', () => {
@@ -95,7 +126,6 @@ describe('route metadata', () => {
         expect(title.length).toBeLessThanOrEqual(60);
         expect(contact.openGraph).toMatchObject({ title, description, type: 'website', url: `${siteConfig.url}/contact` });
         expect(contact.twitter).toMatchObject({ title, description });
-        expect(contact.alternates).toEqual({ canonical: '/contact', languages: { 'en': '/contact', 'de': '/de/kontakt', 'x-default': '/contact' } });
     });
 
     // A canonical in the layout would reach the 404 and error pages too.

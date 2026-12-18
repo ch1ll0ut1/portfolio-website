@@ -25,6 +25,14 @@ vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: navigation.push }),
 }));
 
+const launch = vi.hoisted(() => ({ german: true }));
+
+vi.mock('@/config/launch', () => ({
+    get GERMAN_LIVE() {
+        return launch.german;
+    },
+}));
+
 const menuButton = () => screen.getByRole('button', { name: /^(Menu|Menü)$/ });
 
 const openMenu = async () => {
@@ -51,6 +59,7 @@ describe('<MobileMenu> Component', () => {
     });
 
     afterEach(() => {
+        launch.german = true;
         restoreMedia();
     });
 
@@ -118,6 +127,19 @@ describe('<MobileMenu> Component', () => {
         const dialog = within(screen.getByRole('dialog'));
 
         expect(dialog.getByRole('link', { name: 'Auf Deutsch lesen' })).toHaveAttribute('href', '/de');
+        expect(dialog.getByRole('button', { name: 'Switch color theme' })).toHaveAttribute('data-theme-toggle');
+    });
+
+    it('should carry only the theme switch while German is off', async () => {
+        launch.german = false;
+        render(<MobileMenu buttonClassName="" />);
+
+        await openMenu();
+
+        const dialog = within(screen.getByRole('dialog'));
+
+        expect(dialog.queryByRole('link', { name: 'Auf Deutsch lesen' })).toBeNull();
+        expect(dialog.getAllByRole('link').map(link => link.getAttribute('href')).filter(href => href?.startsWith('/de'))).toEqual([]);
         expect(dialog.getByRole('button', { name: 'Switch color theme' })).toHaveAttribute('data-theme-toggle');
     });
 

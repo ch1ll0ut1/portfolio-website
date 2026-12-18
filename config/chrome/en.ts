@@ -71,7 +71,7 @@ export const chromeEn: ChromeCopy = {
         top: 'Back to top',
         help: 'This list',
         setting: 'Single-key shortcuts',
-        settingHint: 'T, L, ? and the G chords. The command menu always works.',
+        settingHint: keys => `${keys} and the G chords. The command menu always works.`,
     },
     chordHint: keys => `then ${keys}`,
     toasts: {

@@ -1,6 +1,7 @@
 /**
  * Tests for the language switch: a real link to the twin page, labelled in the
- * language it leads to, that remembers the choice however it is followed.
+ * language it leads to, that remembers the choice however it is followed —
+ * and that is not there at all while German is off.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,6 +11,13 @@ import { LocaleProvider } from '@/lib/i18n/LocaleContext';
 import { LanguageSwitch } from './LanguageSwitch';
 
 const navigation = vi.hoisted(() => ({ pathname: '/' }));
+const launch = vi.hoisted(() => ({ german: true }));
+
+vi.mock('@/config/launch', () => ({
+    get GERMAN_LIVE() {
+        return launch.german;
+    },
+}));
 
 vi.mock('next/navigation', () => ({
     usePathname: () => navigation.pathname,
@@ -36,8 +44,21 @@ describe('<LanguageSwitch> Component', () => {
     });
 
     afterEach(() => {
+        launch.german = true;
         localStorage.clear();
         vi.unstubAllGlobals();
+    });
+
+    it('should render nothing while German is off', () => {
+        launch.german = false;
+        navigation.pathname = '/services';
+        const { container } = render(
+            <LocaleProvider locale="en">
+                <LanguageSwitch />
+            </LocaleProvider>,
+        );
+
+        expect(container).toBeEmptyDOMElement();
     });
 
     it('should link an English page to its German twin, in German', () => {

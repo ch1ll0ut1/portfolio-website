@@ -2,6 +2,7 @@
 
 import { type FC, type MouseEvent } from 'react';
 import { usePathname } from 'next/navigation';
+import { GERMAN_LIVE } from '@/config/launch';
 import { languageOffers } from '@/config/chrome/languageOffers';
 import { otherLocale } from '@/lib/i18n/locale';
 import { useLocale } from '@/lib/i18n/LocaleContext';
@@ -22,6 +23,8 @@ interface Props {
  * click stores the choice and replaces the page (`switchLanguage`), so Back
  * does not land on the language just left; a modified click (new tab or
  * window, download) stores the choice and leaves the navigation to the browser.
+ *
+ * Renders nothing while German is off (`GERMAN_LIVE`): there is no other language to offer.
  */
 export const LanguageSwitch: FC<Props> = ({ className, spelledOut = false }) => {
     const target = otherLocale(useLocale());
@@ -43,6 +46,10 @@ export const LanguageSwitch: FC<Props> = ({ className, spelledOut = false }) => 
         event.preventDefault();
         switchLanguage(target);
     };
+
+    if (!GERMAN_LIVE) {
+        return null;
+    }
 
     return (
         <a

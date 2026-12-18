@@ -2,12 +2,13 @@
  * Tests for the pre-paint boot script: the language redirect it runs first,
  * then the classes it leaves on <html> for the stored theme, the motion
  * switch, the armed entrance and a stored consent choice. The script is run
- * as the browser runs it, from its string.
+ * as the browser runs it, from its string: with German offered, and with
+ * German off, where it must move no one.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installMatchMedia } from '../test/motionEnv';
-import { BOOT_SCRIPT } from './bootScript';
+import { buildBootScript } from './bootScript';
 import { CONSENT_KEY, CONSENT_VERSION } from './consentStorage';
 import { LANGUAGE_STORAGE_KEY, type Locale } from './i18n/locale';
 import { twinPath } from './i18n/paths';
@@ -15,9 +16,13 @@ import { twinPath } from './i18n/paths';
 const html = document.documentElement;
 const ORIGIN = 'https://stefan-knoch.dev';
 
+const SCRIPTS = { on: buildBootScript({ german: true }), off: buildBootScript({ german: false }) };
+/** The script the next run uses; German is on unless a test says otherwise. */
+let script = SCRIPTS.on;
+
 const runBootScript = () => {
     // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the inline script is the point.
-    new Function(BOOT_SCRIPT)();
+    new Function(script)();
 };
 
 const storeConsent = (record: unknown) => {
@@ -84,7 +89,7 @@ const pageshow = (persisted: boolean) => {
     window.dispatchEvent(event);
 };
 
-describe('BOOT_SCRIPT', () => {
+describe('buildBootScript', () => {
     let restoreMedia: () => void;
     const pageshowListeners: EventListenerOrEventListenerObject[] = [];
 
@@ -102,6 +107,7 @@ describe('BOOT_SCRIPT', () => {
     });
 
     afterEach(() => {
+        script = SCRIPTS.on;
         pageshowListeners.splice(0).forEach((listener) => {
             window.removeEventListener('pageshow', listener);
         });
@@ -115,7 +121,8 @@ describe('BOOT_SCRIPT', () => {
         Reflect.deleteProperty(document, 'referrer');
     });
 
-    it('should apply the stored theme and arm the entrance when motion is allowed', () => {
+    it.each(['on', 'off'] as const)('should apply the stored theme and arm the entrance when motion is allowed, German %s', (german) => {
+        script = SCRIPTS[german];
         localStorage.setItem('sk-theme', 'light');
         runBootScript();
 
@@ -294,6 +301,35 @@ describe('BOOT_SCRIPT', () => {
 
                 expect(visit({ path, stored })).toBe(expected === path ? null : expected);
             });
+        });
+    });
+
+    describe('with German off', () => {
+        beforeEach(() => {
+            script = SCRIPTS.off;
+        });
+
+        it.each<[string, Visit]>([
+            ['a stored de on an English page', { path: '/services', stored: 'de' }],
+            ['a stored en on a German page', { path: '/de/leistungen', stored: 'en' }],
+            ['a German browser arriving from another site', { path: '/services', languages: ['de-DE'], referrer: 'https://www.google.com/' }],
+        ])('should leave %s where it is', (_case, arrival) => {
+            expect(visit(arrival)).toBeNull();
+            expect(html.style.visibility).toBe('');
+        });
+
+        it('should not act on a page restored from the back/forward cache', () => {
+            visit({ path: '/blog', stored: 'de' });
+            pageshow(true);
+
+            expect(pageshowListeners).toHaveLength(0);
+        });
+
+        it('should still set the other classes', () => {
+            storeConsent({ version: CONSENT_VERSION, consent: { analytics: true, essential: true } });
+            visit({ path: '/services', stored: 'de' });
+
+            expect(html).toHaveClass('js', 'motion', 'has-consent');
         });
     });
 

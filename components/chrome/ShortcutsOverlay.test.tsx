@@ -12,6 +12,14 @@ import { installMatchMedia } from '../../test/motionEnv';
 import { ShortcutsOverlay } from './ShortcutsOverlay';
 import { readPreference, setPreference } from './preferences';
 
+const launch = vi.hoisted(() => ({ german: true }));
+
+vi.mock('@/config/launch', () => ({
+    get GERMAN_LIVE() {
+        return launch.german;
+    },
+}));
+
 describe('<ShortcutsOverlay>', () => {
     let restoreMedia: () => void;
     let onClose: Mock<() => void>;
@@ -34,6 +42,7 @@ describe('<ShortcutsOverlay>', () => {
     });
 
     afterEach(() => {
+        launch.german = true;
         restoreMedia();
     });
 
@@ -85,6 +94,16 @@ describe('<ShortcutsOverlay>', () => {
         const row = screen.getByText('Switch language').closest('div');
 
         expect(row?.querySelector('kbd')).toHaveTextContent('L');
+        expect(screen.getByText('T, L, ? and the G chords. The command menu always works.')).toBeInTheDocument();
+    });
+
+    it('should leave the language row out while German is off', async () => {
+        launch.german = false;
+        await mount();
+
+        expect(screen.queryByText('Switch language')).toBeNull();
+        expect(screen.getByText('Switch color theme')).toBeInTheDocument();
+        expect(screen.getByText('T, ? and the G chords. The command menu always works.')).toBeInTheDocument();
     });
 
     it('should list a row for every section chord', async () => {

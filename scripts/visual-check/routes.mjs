@@ -2,6 +2,7 @@
  * Which routes the sweep loads, and the status each is expected to answer.
  */
 
+import launch from '../../config/launch.json' with { type: 'json' };
 import { argOf } from './options.mjs';
 import { caseStudyPages } from './caseStudyPages.mjs';
 import { publishedArticles } from './publishedArticles.mjs';
@@ -82,7 +83,11 @@ const GERMAN_SEGMENTS = { work: 'referenzen', contact: 'kontakt', privacy: 'date
 
 export const germanPath = path => path === '/' ? '/de' : `/de${path.replace(/^\/([^/]+)/, (_match, segment) => `/${GERMAN_SEGMENTS[segment] ?? segment}`)}`;
 
-/** Every route type by default, in both languages; `--routes` narrows it for a quick check. */
+/**
+ * Every route type by default, in both languages while German is offered
+ * (`german` in config/launch.json), in English alone otherwise; `--routes`
+ * narrows it for a quick check.
+ */
 export const resolveRoutes = async (base) => {
     const override = argOf('routes', '');
 
@@ -94,5 +99,7 @@ export const resolveRoutes = async (base) => {
     const cases = await sampleCaseStudies(base);
     const twins = ['/', '/blog', ...articles, ...cases, '/privacy', '/imprint', '/contact', '/services'];
 
-    return [...twins, MISSING_ARTICLE, ...twins.map(germanPath), MISSING_GERMAN_ARTICLE];
+    const german = launch.german ? [...twins.map(germanPath), MISSING_GERMAN_ARTICLE] : [];
+
+    return [...twins, MISSING_ARTICLE, ...german];
 };

@@ -2,12 +2,20 @@
  * Tests for the services pages' metadata and structured data.
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { servicesDe } from '@/config/services/de';
 import { servicesEn } from '@/config/services/en';
 import { siteConfig } from '@/config/site';
 import { servicesJsonLd, servicesMetadata } from './servicesPage';
 import { PERSON_ID } from './structuredData';
+
+const launch = vi.hoisted(() => ({ german: true }));
+
+vi.mock('@/config/launch', () => ({
+    get GERMAN_LIVE() {
+        return launch.german;
+    },
+}));
 
 const languages = {
     'en': '/services',
@@ -16,6 +24,10 @@ const languages = {
 };
 
 describe('servicesMetadata', () => {
+    afterEach(() => {
+        launch.german = true;
+    });
+
     it.each([
         ['/services', servicesEn],
         ['/de/leistungen', servicesDe],
@@ -23,6 +35,17 @@ describe('servicesMetadata', () => {
         const metadata = servicesMetadata(copy);
 
         expect(metadata.alternates).toEqual({ canonical: path, languages });
+    });
+
+    it.each([
+        ['/services', servicesEn],
+        ['/de/leistungen', servicesDe],
+    ])('should give %s only its self canonical, and no alternate locale, while German is off', (path, copy) => {
+        launch.german = false;
+        const metadata = servicesMetadata(copy);
+
+        expect(metadata.alternates).toEqual({ canonical: path });
+        expect(metadata.openGraph).not.toHaveProperty('alternateLocale');
     });
 
     it('should share the German page with a German locale and the English one as its alternate', () => {

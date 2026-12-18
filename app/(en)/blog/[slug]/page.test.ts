@@ -26,15 +26,25 @@ vi.mock('next/navigation', () => ({
     }),
 }));
 
+const launch = vi.hoisted(() => ({ german: true }));
+
+vi.mock('@/config/launch', () => ({
+    get GERMAN_LIVE() {
+        return launch.german;
+    },
+}));
+
 const params = (slug: string) => Promise.resolve({ slug });
 
 describe('/blog/[slug]', () => {
     afterEach(() => {
+        launch.german = true;
         vi.clearAllMocks();
     });
 
     describe('generateMetadata', () => {
-        it('should give a post its title, excerpt, canonical path and article card', async () => {
+        it.each([true, false])('should give a post its title, excerpt, canonical path and article card, German offered: %s', async (german) => {
+            launch.german = german;
             const post = itemAt(blogPosts, 0);
 
             const metadata = await generateMetadata({ params: params(post.slug) });
@@ -43,9 +53,10 @@ describe('/blog/[slug]', () => {
             expect(metadata.description).toBe(post.excerpt);
             expect(metadata.alternates).toEqual({
                 canonical: `/blog/${post.slug}`,
-                languages: { 'en': `/blog/${post.slug}`, 'de': `/de/blog/${post.slug}`, 'x-default': `/blog/${post.slug}` },
+                ...german && { languages: { 'en': `/blog/${post.slug}`, 'de': `/de/blog/${post.slug}`, 'x-default': `/blog/${post.slug}` } },
                 types: feedAlternateTypes('en'),
             });
+            expect(metadata.openGraph?.alternateLocale).toEqual(german ? ['de_DE'] : undefined);
             expect(metadata.openGraph).toMatchObject({
                 title: post.title,
                 description: post.excerpt,

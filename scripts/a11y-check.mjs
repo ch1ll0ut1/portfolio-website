@@ -15,6 +15,7 @@ import { chromium } from 'playwright';
 import { caseStudyPages } from './visual-check/caseStudyPages.mjs';
 import { publishedArticles } from './visual-check/publishedArticles.mjs';
 import { germanPath } from './visual-check/routes.mjs';
+import launch from '../config/launch.json' with { type: 'json' };
 
 const argOf = (name, fallback) => {
     const index = process.argv.indexOf(`--${name}`);
@@ -42,7 +43,10 @@ const routes = async () => {
 
     const twins = ['/', '/blog', ...await newestArticle(), ...await firstCaseStudy(), '/privacy', '/imprint', '/contact', '/services'];
 
-    return [...twins, ...twins.map(germanPath), '/de/blog/this-article-does-not-exist'];
+    // The German twins only while German is offered (`german` in config/launch.json).
+    const german = launch.german ? [...twins.map(germanPath), '/de/blog/this-article-does-not-exist'] : [];
+
+    return [...twins, ...german];
 };
 
 const scan = async (browser, route, theme) => {

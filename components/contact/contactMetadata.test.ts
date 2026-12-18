@@ -2,13 +2,25 @@
  * Tests for the contact page's metadata and structured data in each language.
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { contactCopy } from '@/config/contact';
 import { siteConfig } from '@/config/site';
 import { intlLocale } from '@/lib/i18n/locale';
 import { contactJsonLd, contactMetadata } from './contactMetadata';
 
+const launch = vi.hoisted(() => ({ german: true }));
+
+vi.mock('@/config/launch', () => ({
+    get GERMAN_LIVE() {
+        return launch.german;
+    },
+}));
+
 describe('contactMetadata', () => {
+    afterEach(() => {
+        launch.german = true;
+    });
+
     it('should use the dictionary\'s title as it is, with the page as canonical', () => {
         // Act
         const metadata = contactMetadata('en');
@@ -18,6 +30,14 @@ describe('contactMetadata', () => {
         expect(metadata.description).toBe(contactCopy.en.meta.description);
         expect(metadata.alternates).toEqual({ canonical: '/contact', languages: { 'en': '/contact', 'de': '/de/kontakt', 'x-default': '/contact' } });
         expect(metadata.openGraph).toMatchObject({ url: `${siteConfig.url}/contact` });
+    });
+
+    it('should name no twin and no alternate locale while German is off', () => {
+        launch.german = false;
+        const metadata = contactMetadata('en');
+
+        expect(metadata.alternates).toEqual({ canonical: '/contact' });
+        expect(metadata.openGraph).not.toHaveProperty('alternateLocale');
     });
 
     it('should point a German page at the German path', () => {

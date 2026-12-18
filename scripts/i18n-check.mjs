@@ -11,12 +11,19 @@
  *   themselves, marked with `hreflang` set to the other language, the feeds
  *   and static assets.
  *
+ * While German is off (`german` in config/launch.json) it checks the English
+ * site alone: the sitemap lists no German page, and each page has
+ * `<html lang="en">`, names itself as canonical, has no hreflang links and
+ * links nowhere under `/de`.
+ *
  * Reads the server-rendered HTML, which is the whole page: every route is
  * prerendered, and client components render the same links on hydration.
  *
  * Usage:
  *   node scripts/i18n-check.mjs [--base http://localhost:3000]
  */
+
+import launch from '../config/launch.json' with { type: 'json' };
 
 const argOf = (name, fallback) => {
     const index = process.argv.indexOf(`--${name}`);
@@ -86,6 +93,43 @@ const readPage = async (path) => {
         languages,
         anchors: tagsOf(html, 'a').filter(anchor => anchor.href !== undefined),
     };
+};
+
+/** The problems with one page of the English-only site, each a line of text. */
+const checkEnglishOnlyPage = (page) => {
+    if (page.status !== 200) {
+        return [`HTTP ${page.status}`];
+    }
+
+    const problems = [];
+
+    if (localeOf(page.path) === 'de') {
+        problems.push('a German page in the sitemap while German is off');
+    }
+
+    if (page.lang !== 'en') {
+        problems.push(`<html lang="${page.lang}">, expected "en"`);
+    }
+
+    if (page.canonical !== page.path) {
+        problems.push(`canonical ${page.canonical}, expected itself`);
+    }
+
+    const keys = Object.keys(page.languages).sort().join(',');
+
+    if (keys !== '') {
+        problems.push(`hreflang languages [${keys}], expected none`);
+    }
+
+    for (const anchor of page.anchors) {
+        const target = linkTarget(anchor.href, page.path);
+
+        if (target && !EXEMPT_PATH.test(target) && localeOf(target) === 'de') {
+            problems.push(`links to ${anchor.href}, under /de while German is off`);
+        }
+    }
+
+    return problems;
 };
 
 /** The problems with one page, each a line of text. */
@@ -173,7 +217,7 @@ const main = async () => {
     let failed = 0;
 
     for (const page of pages) {
-        const problems = checkPage(page, byPath);
+        const problems = launch.german ? checkPage(page, byPath) : checkEnglishOnlyPage(page);
 
         console.log(`${problems.length === 0 ? 'ok  ' : 'FAIL'} ${page.path} [${localeOf(page.path)}, ${page.anchors.length} links]`);
         for (const problem of problems) {

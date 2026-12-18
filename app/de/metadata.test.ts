@@ -28,6 +28,17 @@ vi.mock('next/font/google', () => {
     return { Bricolage_Grotesque: font, Martian_Mono: font, Schibsted_Grotesk: font };
 });
 
+// The metadata below is built at import, with German offered. While German is
+// off these pages are redirected and never served; lib/i18n/metadata.test.ts
+// covers their metadata in that state.
+const launch = vi.hoisted(() => ({ german: true }));
+
+vi.mock('@/config/launch', () => ({
+    get GERMAN_LIVE() {
+        return launch.german;
+    },
+}));
+
 // The contact page imports its Server Actions, whose module reads request headers.
 vi.mock('next/headers', () => ({ headers: vi.fn() }));
 

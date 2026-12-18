@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { blogPosts, lastModified } from '@/config/blog';
 import { caseStudiesFor, caseStudyPath } from '@/config/caseStudies';
+import { GERMAN_LIVE } from '@/config/launch';
 import { absoluteUrl, siteConfig } from '@/config/site';
 import { localizedPath, pageAlternates } from '@/lib/i18n/paths';
 import { SERVICES_PATH } from '@/lib/serviceStructuredData';
@@ -20,7 +21,8 @@ interface Page {
  * Each page is listed in both languages, each entry naming both as its
  * translations with English as `x-default`, the same map the pages' own
  * hreflang links carry (`pageAlternates`). A German page is dated like its
- * English one: the facts behind both are the same.
+ * English one: the facts behind both are the same. While German is off
+ * (`GERMAN_LIVE`), only the English page is listed, without alternates.
  *
  * Only published posts are listed, whatever the environment: the dev server
  * shows drafts, but the sitemap is what tooling reads as "the posts this site
@@ -30,7 +32,7 @@ interface Page {
  * `lastModified` moves anything.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-    return pages().flatMap(pairEntries);
+    return pages().flatMap(page => pairEntries(page, GERMAN_LIVE));
 }
 
 /** The route table: every page the sitemap lists, by its English path. */
@@ -52,8 +54,12 @@ function pages(): Page[] {
     ];
 }
 
-/** The English page and its German twin, each listing both as its translations. */
-function pairEntries(page: Page): MetadataRoute.Sitemap {
+/** The English page and its German twin, each listing both as its translations; only the English page while `german` is off. */
+function pairEntries(page: Page, german: boolean): MetadataRoute.Sitemap {
+    if (!german) {
+        return [{ url: absoluteUrl(page.enPath), lastModified: page.lastModified }];
+    }
+
     const languages = Object.fromEntries(Object.entries(pageAlternates(page.enPath)).map(([language, path]) => [language, absoluteUrl(path)]));
 
     return [page.enPath, localizedPath('de', page.enPath)].map(path => ({
